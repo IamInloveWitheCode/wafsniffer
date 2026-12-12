@@ -20,7 +20,7 @@
     "chalk": "^5.3.0",
     "commander": "^12.1.0",
     "fast-xml-parser": "^5.12.1",
-    "figlet": "^1.7.0",
+    "figlet": "^1.13.0",
     "tldts": "^7.5.5",
     "undici": "^6.29.1"
   },
