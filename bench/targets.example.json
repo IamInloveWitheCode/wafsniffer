@@ -1,0 +1,5 @@
+[
+  { "url": "https://www.your-site.example", "expect": "Cloudflare" },
+  { "url": "https://shop.your-site.example", "expect": "generic" },
+  { "url": "https://staging.your-site.example", "expect": "none" }
+]

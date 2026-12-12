@@ -1,0 +1,1695 @@
+{
+  "scan_meta": {
+    "tool": "wafsniffer",
+    "version": "2.18.2",
+    "generated_at": "2026-11-28T16:25:25.056Z",
+    "target_count": 12,
+    "signature_meta": {
+      "format": "OR of AND-groups: a WAF is detected if ANY ONE group has ALL of its conditions satisfied.",
+      "condition_types": {
+        "header": "{ type, name, regex } - matches a response header (name may itself be a regex)",
+        "cookie": "{ type, regex } - matches any Set-Cookie line",
+        "body": "{ type, regex } - matches response body text",
+        "reason": "{ type, regex } - matches HTTP reason phrase (statusText)",
+        "status": "{ type, code }  - matches exact HTTP status code",
+        "blocked": "{ type } - true only for a probe response that was blocked compared with a clean request of the same kind (added by wafsniffer)"
+      },
+      "source": "https://github.com/EnableSecurity/wafw00f (BSD-3-Clause), plugin logic extracted programmatically",
+      "source_commit_note": "Extracted from a fresh clone at integration time; re-run the extraction scripts to refresh.",
+      "version": "1.0.0",
+      "count": 175,
+      "wafsniffer_additions": "Not from wafw00f (v2.17.0, wafsniffer's own): the Netlify signature, and the two header groups of the Vercel signature (server: Vercel, x-vercel-id), based on Netlify's and Vercel's own documentation. v2.18.1: \"AWS WAF (Amazon)\" (the X-Blocked-By-WAF header group moved out of the AWS ELB entry) and \"Akamai CDN (Akamai)\" (the AkamaiGHost Server header, split out of Kona SiteDefender, which had only that header) are wafsniffer re-arrangements of wafw00f groups; the Citrix NSC_ load-balancer cookie, the ExpressionEngine CMS cookies and the Barracuda load-balancer cookies now count only on a blocked probe; the F5 block-page text copied into Instart DX was removed. v2.18.2: \"Cloudflare (Cloudflare Inc.)\", \"ArvanCloud\" and \"Azion Edge Firewall\" carry kind edge (their headers are on every response through that CDN); the new \"Cloudflare WAF (Cloudflare Inc.)\" entry (wafsniffer's own) names Cloudflare's WAF only from its block page on a blocked probe (cf-ray header plus Cloudflare's block-page text) or the cf-mitigated header Cloudflare adds to challenged requests.",
+      "license": "Signature rules derived from wafw00f. Copyright (c) 2009-2026, WAFW00F Developers. All rights reserved. BSD-3-Clause — full text in THIRD_PARTY_LICENSES.md.",
+      "kind_note": "v2.18.0, wafsniffer's own: \"kind\": \"edge\" marks CDN, hosting, load-balancer and proxy products. Their headers identify the platform, not an active WAF; such a match is reported as \"CDN/edge identified\" unless blocking or a block page is observed."
+    },
+    "threads": 5,
+    "http_only": false,
+    "asn_source": "offline iptoasn database",
+    "mail_intel": true,
+    "sample": "fictional targets — see scripts/make-sample-report.js"
+  },
+  "results": [
+    {
+      "target": "https://shop.example.com",
+      "ok": true,
+      "analysedHost": "shop.example.com",
+      "http": {
+        "url": "https://shop.example.com",
+        "ok": true,
+        "detected": true,
+        "verdict": "detected",
+        "wafs": [
+          "Cloudflare (Cloudflare Inc.)"
+        ],
+        "reasons": [
+          {
+            "category": "Cloudflare (Cloudflare Inc.)",
+            "message": "Matched header \"cf-ray\" (value: \"8a1b2c3d4e5f6789-FRA\")"
+          }
+        ],
+        "baselineStatus": 200,
+        "blockedProbes": [],
+        "activeConfirmed": [],
+        "significantDiffs": [],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://shop.example.com",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [
+          "shop.example.com.cdn.cloudflare.net"
+        ],
+        "resolvedIps": [
+          "104.16.123.96"
+        ],
+        "cnameProviderMatches": [
+          "Cloudflare"
+        ],
+        "ipProviderMatches": [
+          "Cloudflare"
+        ],
+        "asn": [
+          {
+            "ip": "104.16.123.96",
+            "asn": 13335,
+            "name": "CLOUDFLARENET",
+            "country": "US",
+            "prefix": "104.16.123.0/24",
+            "source": "sample",
+            "kind": "edge",
+            "provider": "Cloudflare"
+          }
+        ],
+        "asnProviderMatches": [
+          "Cloudflare"
+        ]
+      },
+      "tlsCert": {
+        "issuer": "C=US, O=Cloudflare, Inc., CN=Cloudflare Inc ECC CA-3",
+        "subject": "CN=shop.example.com",
+        "subjectAltNames": [
+          "shop.example.com"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [
+          "Cloudflare"
+        ],
+        "weakProviderMatches": []
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "27d3ed3ed0003ed1dc42d43d00041d6183ff1bfae51ebd88d70384363d525c",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 443,
+      "nmapScan": null,
+      "discrepancies": [
+        {
+          "code": "CONSISTENT_WAF_DEPLOYMENT",
+          "severity": "ok",
+          "message": "HTTP-layer WAF detection (Cloudflare (Cloudflare Inc.)) is corroborated by transport-layer evidence for the same vendor (Cloudflare) — consistent, expected WAF deployment.",
+          "basis": "Two independent layers (HTTP and DNS/TLS/IP) name the same vendor.",
+          "alternatives": [
+            "The WAF service may be on, but in a monitoring-only mode that does not block."
+          ],
+          "verify": [
+            "If blocking matters, check that at least one probe was actually blocked (run with -a -v — only on a site you are allowed to test)."
+          ]
+        }
+      ],
+      "confidence": 100,
+      "confidenceBreakdown": {
+        "cname": 0.4,
+        "tlsCert": 0.35,
+        "ipRange": 0.15,
+        "http": 0.1,
+        "behaviour": 0
+      },
+      "confidenceExplanation": {
+        "summary": "100% — evidence from CNAME, TLS certificate, IP range / network, HTTP.",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "matched",
+            "detail": "points to Cloudflare",
+            "contribution": 40
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "matched",
+            "detail": "issued by Cloudflare",
+            "contribution": 35
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "matched",
+            "detail": "IP range: Cloudflare, ASN: Cloudflare",
+            "contribution": 15
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "matched",
+            "detail": "signature: Cloudflare (Cloudflare Inc.)",
+            "contribution": 10
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "no_match",
+            "detail": "no probe was blocked",
+            "contribution": 0
+          }
+        ],
+        "limitations": []
+      },
+      "risk": "Low",
+      "riskReasons": [
+        "CONSISTENT_WAF_DEPLOYMENT: HTTP-layer WAF detection (Cloudflare (Cloudflare Inc.)) is corroborated by transport-layer evidence for the same vendor (Cloudflare) — consistent, expected WAF deployment."
+      ]
+    },
+    {
+      "target": "https://api.example.com",
+      "ok": true,
+      "analysedHost": "api.example.com",
+      "http": {
+        "url": "https://api.example.com",
+        "ok": true,
+        "detected": true,
+        "verdict": "detected",
+        "wafs": [
+          "Incapsula (Imperva Inc.)"
+        ],
+        "reasons": [
+          {
+            "category": "Incapsula (Imperva Inc.)",
+            "message": "Matched tracking cookie signature matching \"^incap_ses.*?=\""
+          }
+        ],
+        "baselineStatus": 200,
+        "blockedProbes": [],
+        "activeConfirmed": [],
+        "significantDiffs": [],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://api.example.com",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [],
+        "resolvedIps": [
+          "198.51.100.24"
+        ],
+        "cnameProviderMatches": [],
+        "ipProviderMatches": [],
+        "asn": [
+          {
+            "ip": "198.51.100.24",
+            "asn": 64500,
+            "name": "EXAMPLE-HOSTING-AS",
+            "country": "US",
+            "prefix": "198.51.100.0/24",
+            "source": "sample",
+            "kind": "other",
+            "provider": null
+          }
+        ],
+        "asnProviderMatches": []
+      },
+      "tlsCert": {
+        "issuer": "C=US, O=Let's Encrypt, CN=R11",
+        "subject": "CN=api.example.com",
+        "subjectAltNames": [
+          "api.example.com"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [],
+        "weakProviderMatches": []
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "3fd3fd0003fd3fd21c3fd3fd3fd3fd2b66a312d81ed1efa0f55830f7490cb2",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 443,
+      "nmapScan": null,
+      "discrepancies": [
+        {
+          "code": "POTENTIAL_ORIGIN_EXPOSURE",
+          "severity": "high",
+          "message": "HTTP layer identified Incapsula (Imperva Inc.), but no matching CDN/edge signal was found in DNS (CNAME/IP/ASN) or the TLS certificate. The resolved IPs belong to AS64500 EXAMPLE-HOSTING-AS (US) — not a dedicated CDN/WAF edge network. If the site's traffic really reaches that network directly, the WAF may be bypassable. Not verified: wafsniffer does not connect to the origin.",
+          "basis": "Absence of evidence: the HTTP layer names a CDN-based WAF that the network layers could not see. Not verified.",
+          "alternatives": [
+            "Gap in this tool's provider data (no published IP ranges, custom certificate, no CNAME on an apex domain).",
+            "A forwarded or copied response header from another service, or a stale signature.",
+            "An unusual layered setup (e.g. a different CDN in front, passing headers through)."
+          ],
+          "verify": [
+            "Run again with --asn or --asn-db to see who owns the IPs.",
+            "Compare the DNS answer with the CDN dashboard: is the record proxied through the CDN?",
+            "With permission, check whether the origin server answers requests that do not come through the CDN (firewall rules allowing only CDN addresses close this gap)."
+          ]
+        }
+      ],
+      "confidence": 17,
+      "confidenceBreakdown": {
+        "cname": null,
+        "tlsCert": 0,
+        "ipRange": 0,
+        "http": 0.16666666666666669,
+        "behaviour": 0
+      },
+      "confidenceExplanation": {
+        "summary": "17% — evidence from HTTP.",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "not_applicable",
+            "detail": "host has no CNAME (apex or plain A record)",
+            "contribution": null
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "no_match",
+            "detail": "issuer is not a CDN/WAF provider",
+            "contribution": 0
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "no_match",
+            "detail": "owned by AS64500 EXAMPLE-HOSTING-AS (US)",
+            "contribution": 0
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "matched",
+            "detail": "signature: Incapsula (Imperva Inc.)",
+            "contribution": 16.7
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "no_match",
+            "detail": "no probe was blocked",
+            "contribution": 0
+          }
+        ],
+        "limitations": []
+      },
+      "risk": "High",
+      "riskReasons": [
+        "POTENTIAL_ORIGIN_EXPOSURE: HTTP layer identified Incapsula (Imperva Inc.), but no matching CDN/edge signal was found in DNS (CNAME/IP/ASN) or the TLS certificate. The resolved IPs belong to AS64500 EXAMPLE-HOSTING-AS (US) — not a dedicated CDN/WAF edge network. If the site's traffic really reaches that network directly, the WAF may be bypassable. Not verified: wafsniffer does not connect to the origin."
+      ]
+    },
+    {
+      "target": "https://origin.example.org",
+      "ok": true,
+      "analysedHost": "origin.example.org",
+      "http": {
+        "url": "https://origin.example.org",
+        "ok": true,
+        "detected": true,
+        "verdict": "detected",
+        "wafs": [
+          "Cloudflare (Cloudflare Inc.)"
+        ],
+        "reasons": [
+          {
+            "category": "Cloudflare (Cloudflare Inc.)",
+            "message": "Matched header \"server\" (value: \"cloudflare\")"
+          }
+        ],
+        "baselineStatus": 200,
+        "blockedProbes": [],
+        "activeConfirmed": [],
+        "significantDiffs": [],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://origin.example.org",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [],
+        "resolvedIps": [
+          "203.0.113.60"
+        ],
+        "cnameProviderMatches": [],
+        "ipProviderMatches": [],
+        "asn": [],
+        "asnProviderMatches": []
+      },
+      "tlsCert": {
+        "issuer": "O=CloudFlare, Inc., OU=CloudFlare Origin SSL Certificate Authority, CN=CloudFlare Origin SSL Certificate Authority",
+        "subject": "CN=origin.example.org",
+        "subjectAltNames": [
+          "origin.example.org"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [],
+        "weakProviderMatches": [
+          "Cloudflare Origin CA"
+        ],
+        "originCertificate": "Cloudflare"
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "29d29d00029d29d00042d43d00041d5de67cc9954cc85372523050f20b5007",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 443,
+      "nmapScan": null,
+      "discrepancies": [
+        {
+          "code": "POTENTIAL_ORIGIN_EXPOSURE",
+          "severity": "medium",
+          "message": "HTTP layer identified Cloudflare (Cloudflare Inc.), but no matching CDN/edge signal was found in DNS (CNAME/IP) or the TLS certificate. This can mean the site is reachable without passing through the WAF, but it can also be a gap in this tool's provider data. Not verified: wafsniffer does not connect to the origin.",
+          "basis": "Absence of evidence: the HTTP layer names a CDN-based WAF that the network layers could not see. Not verified.",
+          "alternatives": [
+            "Gap in this tool's provider data (no published IP ranges, custom certificate, no CNAME on an apex domain).",
+            "A forwarded or copied response header from another service, or a stale signature.",
+            "An unusual layered setup (e.g. a different CDN in front, passing headers through)."
+          ],
+          "verify": [
+            "Run again with --asn or --asn-db to see who owns the IPs.",
+            "Compare the DNS answer with the CDN dashboard: is the record proxied through the CDN?",
+            "With permission, check whether the origin server answers requests that do not come through the CDN (firewall rules allowing only CDN addresses close this gap)."
+          ]
+        },
+        {
+          "code": "ORIGIN_CERTIFICATE_SERVED",
+          "severity": "medium",
+          "message": "The server presented a Cloudflare Origin CA certificate. Cloudflare's edge never shows this certificate to visitors, so this connection reached the origin server directly — while the HTTP layer identified Cloudflare (Cloudflare Inc.). If the site is meant to be behind Cloudflare, its origin may be reachable around the WAF.",
+          "basis": "Direct observation: the TLS certificate presented is one that a CDN only issues for origin servers.",
+          "alternatives": [
+            "The DNS record is intentionally not proxied (e.g. \"DNS only\" in Cloudflare) for this host.",
+            "A test or staging host that is not meant to be behind the CDN."
+          ],
+          "verify": [
+            "Check in the CDN dashboard whether this host should be proxied.",
+            "Restrict the origin firewall to the CDN's published address ranges."
+          ]
+        }
+      ],
+      "confidence": 17,
+      "confidenceBreakdown": {
+        "cname": null,
+        "tlsCert": 0,
+        "ipRange": 0,
+        "http": 0.16666666666666669,
+        "behaviour": 0
+      },
+      "confidenceExplanation": {
+        "summary": "17% — evidence from HTTP.",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "not_applicable",
+            "detail": "host has no CNAME (apex or plain A record)",
+            "contribution": null
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "no_match",
+            "detail": "Cloudflare Origin CA certificate: an origin server's own certificate, never shown by the CDN edge — not counted as edge evidence",
+            "contribution": 0
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "no_match",
+            "detail": "not in a known CDN/WAF range (network owner not checked — --asn/--asn-db)",
+            "contribution": 0
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "matched",
+            "detail": "signature: Cloudflare (Cloudflare Inc.)",
+            "contribution": 16.7
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "no_match",
+            "detail": "no probe was blocked",
+            "contribution": 0
+          }
+        ],
+        "limitations": [
+          "Network ownership (ASN) was not checked; enable --asn or --asn-db."
+        ]
+      },
+      "risk": "Medium",
+      "riskReasons": [
+        "POTENTIAL_ORIGIN_EXPOSURE: HTTP layer identified Cloudflare (Cloudflare Inc.), but no matching CDN/edge signal was found in DNS (CNAME/IP) or the TLS certificate. This can mean the site is reachable without passing through the WAF, but it can also be a gap in this tool's provider data. Not verified: wafsniffer does not connect to the origin.",
+        "ORIGIN_CERTIFICATE_SERVED: The server presented a Cloudflare Origin CA certificate. Cloudflare's edge never shows this certificate to visitors, so this connection reached the origin server directly — while the HTTP layer identified Cloudflare (Cloudflare Inc.). If the site is meant to be behind Cloudflare, its origin may be reachable around the WAF."
+      ]
+    },
+    {
+      "target": "https://cdn.example.net",
+      "ok": true,
+      "analysedHost": "cdn.example.net",
+      "http": {
+        "url": "https://cdn.example.net",
+        "ok": true,
+        "detected": true,
+        "verdict": "detected",
+        "wafs": [
+          "Cloudfront (Amazon)"
+        ],
+        "reasons": [
+          {
+            "category": "Cloudfront (Amazon)",
+            "message": "Matched header \"x-amz-cf-id\" (value: \"Zx9…\")"
+          }
+        ],
+        "baselineStatus": 200,
+        "blockedProbes": [],
+        "activeConfirmed": [],
+        "significantDiffs": [],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://cdn.example.net",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [
+          "d1a2b3c4e5f6.cloudfront.net"
+        ],
+        "resolvedIps": [
+          "13.224.10.15"
+        ],
+        "cnameProviderMatches": [
+          "AWS CloudFront"
+        ],
+        "ipProviderMatches": [
+          "AWS CloudFront"
+        ],
+        "asn": [
+          {
+            "ip": "13.224.10.15",
+            "asn": 16509,
+            "name": "AMAZON-02",
+            "country": "US",
+            "prefix": "13.224.10.0/24",
+            "source": "sample",
+            "kind": "cloud",
+            "provider": "Amazon"
+          }
+        ],
+        "asnProviderMatches": []
+      },
+      "tlsCert": {
+        "issuer": "C=US, O=Amazon, CN=Amazon RSA 2048 M02",
+        "subject": "CN=cdn.example.net",
+        "subjectAltNames": [
+          "cdn.example.net"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [],
+        "weakProviderMatches": [
+          "AWS (ACM)"
+        ]
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "27d40d40d29d40d1dc42d43d00041d4689ee210389f4f6b4b5b1b93f92252d",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 443,
+      "nmapScan": null,
+      "discrepancies": [
+        {
+          "code": "CONSISTENT_WAF_DEPLOYMENT",
+          "severity": "ok",
+          "message": "HTTP-layer WAF detection (Cloudfront (Amazon)) is corroborated by transport-layer evidence for the same vendor (AWS CloudFront) — consistent, expected WAF deployment.",
+          "basis": "Two independent layers (HTTP and DNS/TLS/IP) name the same vendor.",
+          "alternatives": [
+            "The WAF service may be on, but in a monitoring-only mode that does not block."
+          ],
+          "verify": [
+            "If blocking matters, check that at least one probe was actually blocked (run with -a -v — only on a site you are allowed to test)."
+          ]
+        }
+      ],
+      "confidence": 65,
+      "confidenceBreakdown": {
+        "cname": 0.4,
+        "tlsCert": 0,
+        "ipRange": 0.15,
+        "http": 0.1,
+        "behaviour": 0
+      },
+      "confidenceExplanation": {
+        "summary": "65% — evidence from CNAME, IP range / network, HTTP.",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "matched",
+            "detail": "points to AWS CloudFront",
+            "contribution": 40
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "no_match",
+            "detail": "issuer (AWS (ACM)) also issues to non-CDN sites, so it proves no CDN edge — not counted",
+            "contribution": 0
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "matched",
+            "detail": "IP range: AWS CloudFront",
+            "contribution": 15
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "matched",
+            "detail": "signature: Cloudfront (Amazon)",
+            "contribution": 10
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "no_match",
+            "detail": "no probe was blocked",
+            "contribution": 0
+          }
+        ],
+        "limitations": []
+      },
+      "risk": "Low",
+      "riskReasons": [
+        "CONSISTENT_WAF_DEPLOYMENT: HTTP-layer WAF detection (Cloudfront (Amazon)) is corroborated by transport-layer evidence for the same vendor (AWS CloudFront) — consistent, expected WAF deployment."
+      ]
+    },
+    {
+      "target": "https://app.example.org",
+      "ok": true,
+      "analysedHost": "app.example.org",
+      "http": {
+        "url": "https://app.example.org",
+        "ok": true,
+        "detected": true,
+        "verdict": "detected",
+        "wafs": [
+          "AWS Elastic Load Balancer (Amazon)"
+        ],
+        "reasons": [
+          {
+            "category": "AWS Elastic Load Balancer (Amazon)",
+            "message": "[Active Probe: SQLi-like (query string)]"
+          },
+          {
+            "category": "AWS Elastic Load Balancer (Amazon)",
+            "message": "Matched header \"X-Blocked-By-WAF\" (value: \"Blocked_by_custom_response_for_AWSManagedRules\")"
+          }
+        ],
+        "baselineStatus": 200,
+        "blockedProbes": [
+          {
+            "probe": "SQLi-like (query string)",
+            "status": 403
+          }
+        ],
+        "activeConfirmed": [
+          "AWS Elastic Load Balancer (Amazon)"
+        ],
+        "significantDiffs": [],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://app.example.org",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [
+          "app-lb-1234.us-east-1.elb.example"
+        ],
+        "resolvedIps": [
+          "198.51.100.90"
+        ],
+        "cnameProviderMatches": [],
+        "ipProviderMatches": [],
+        "asn": [
+          {
+            "ip": "198.51.100.90",
+            "asn": 64501,
+            "name": "EXAMPLE-CLOUD",
+            "country": "US",
+            "prefix": "198.51.100.0/24",
+            "source": "sample",
+            "kind": "cloud",
+            "provider": "Amazon"
+          }
+        ],
+        "asnProviderMatches": []
+      },
+      "tlsCert": {
+        "issuer": "C=US, O=Amazon, CN=Amazon RSA 2048 M03",
+        "subject": "CN=app.example.org",
+        "subjectAltNames": [
+          "app.example.org"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [],
+        "weakProviderMatches": [
+          "AWS (ACM)"
+        ]
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "2ad2ad16d2ad2ad00042d42d00042ddb04deffa1705e2edc44cae1ed24a4da",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 443,
+      "nmapScan": null,
+      "discrepancies": [
+        {
+          "code": "NO_EDGE_FOOTPRINT",
+          "severity": "info",
+          "message": "HTTP layer identified AWS Elastic Load Balancer (Amazon). No edge/CDN signal was found, which is expected for an on-premise appliance or plugin (or a cloud WAF whose footprint isn't in this tool's dataset) — not evidence of a bypass on its own.",
+          "basis": "A WAF with no edge footprint was named; no CDN was seen.",
+          "alternatives": [
+            "An on-server WAF, appliance or plugin (normal).",
+            "A cloud WAF whose footprint is not in this tool's data."
+          ],
+          "verify": [
+            "Nothing required. If a cloud WAF is expected, run with --asn to check the network owner."
+          ]
+        }
+      ],
+      "confidence": 90,
+      "confidenceBreakdown": {
+        "cname": 0,
+        "tlsCert": 0,
+        "ipRange": 0,
+        "http": 0.1,
+        "behaviour": 0.8
+      },
+      "confidenceExplanation": {
+        "summary": "90% — evidence from HTTP, Blocking observed.",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "no_match",
+            "detail": "CNAME app-lb-1234.us-east-1.elb.example is not a known CDN/WAF",
+            "contribution": 0
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "no_match",
+            "detail": "issuer (AWS (ACM)) also issues to non-CDN sites, so it proves no CDN edge — not counted",
+            "contribution": 0
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "no_match",
+            "detail": "owned by AS64501 EXAMPLE-CLOUD (US)",
+            "contribution": 0
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "matched",
+            "detail": "signature: AWS Elastic Load Balancer (Amazon)",
+            "contribution": 10
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "matched",
+            "detail": "block page of AWS Elastic Load Balancer (Amazon) seen on a probe response",
+            "contribution": 80
+          }
+        ],
+        "limitations": []
+      },
+      "risk": "Low",
+      "riskReasons": [
+        "NO_EDGE_FOOTPRINT: HTTP layer identified AWS Elastic Load Balancer (Amazon). No edge/CDN signal was found, which is expected for an on-premise appliance or plugin (or a cloud WAF whose footprint isn't in this tool's dataset) — not evidence of a bypass on its own."
+      ]
+    },
+    {
+      "target": "https://portal.example.org:8443",
+      "ok": true,
+      "analysedHost": "portal.example.org",
+      "http": {
+        "url": "https://portal.example.org:8443",
+        "ok": true,
+        "detected": true,
+        "verdict": "detected",
+        "wafs": [
+          "BIG-IP AppSec Manager (F5 Networks)"
+        ],
+        "reasons": [
+          {
+            "category": "BIG-IP AppSec Manager (F5 Networks)",
+            "message": "[Active Probe: XSS-like (query string)]"
+          },
+          {
+            "category": "BIG-IP AppSec Manager (F5 Networks)",
+            "message": "Matched body signature pattern \"the requested url was rejected\""
+          }
+        ],
+        "baselineStatus": 200,
+        "blockedProbes": [],
+        "activeConfirmed": [
+          "BIG-IP AppSec Manager (F5 Networks)"
+        ],
+        "significantDiffs": [],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://portal.example.org:8443",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [],
+        "resolvedIps": [
+          "203.0.113.40"
+        ],
+        "cnameProviderMatches": [],
+        "ipProviderMatches": [],
+        "asn": [],
+        "asnProviderMatches": []
+      },
+      "tlsCert": {
+        "issuer": "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+        "subject": "CN=portal.example.org",
+        "subjectAltNames": [
+          "portal.example.org"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [],
+        "weakProviderMatches": []
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "07d14d16d21d21d07c42d41d00041d24a458a375eef0c576d23a7bab9a9fb1",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 8443,
+      "nmapScan": null,
+      "discrepancies": [
+        {
+          "code": "NO_EDGE_FOOTPRINT",
+          "severity": "info",
+          "message": "HTTP layer identified BIG-IP AppSec Manager (F5 Networks). No edge/CDN signal was found, which is expected for an on-premise appliance or plugin (or a cloud WAF whose footprint isn't in this tool's dataset) — not evidence of a bypass on its own.",
+          "basis": "A WAF with no edge footprint was named; no CDN was seen.",
+          "alternatives": [
+            "An on-server WAF, appliance or plugin (normal).",
+            "A cloud WAF whose footprint is not in this tool's data."
+          ],
+          "verify": [
+            "Nothing required. If a cloud WAF is expected, run with --asn to check the network owner."
+          ]
+        }
+      ],
+      "confidence": 90,
+      "confidenceBreakdown": {
+        "cname": null,
+        "tlsCert": 0,
+        "ipRange": 0,
+        "http": 0.16666666666666669,
+        "behaviour": 0.7333333333333334
+      },
+      "confidenceExplanation": {
+        "summary": "90% — evidence from HTTP, Blocking observed.",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "not_applicable",
+            "detail": "host has no CNAME (apex or plain A record)",
+            "contribution": null
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "no_match",
+            "detail": "issuer is not a CDN/WAF provider",
+            "contribution": 0
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "no_match",
+            "detail": "not in a known CDN/WAF range (network owner not checked — --asn/--asn-db)",
+            "contribution": 0
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "matched",
+            "detail": "signature: BIG-IP AppSec Manager (F5 Networks)",
+            "contribution": 16.7
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "matched",
+            "detail": "block page of BIG-IP AppSec Manager (F5 Networks) seen on a probe response",
+            "contribution": 73.3
+          }
+        ],
+        "limitations": [
+          "Network ownership (ASN) was not checked; enable --asn or --asn-db."
+        ]
+      },
+      "risk": "Low",
+      "riskReasons": [
+        "NO_EDGE_FOOTPRINT: HTTP layer identified BIG-IP AppSec Manager (F5 Networks). No edge/CDN signal was found, which is expected for an on-premise appliance or plugin (or a cloud WAF whose footprint isn't in this tool's dataset) — not evidence of a bypass on its own."
+      ]
+    },
+    {
+      "target": "https://legacy.example.com",
+      "ok": true,
+      "analysedHost": "legacy.example.com",
+      "http": {
+        "url": "https://legacy.example.com",
+        "ok": true,
+        "detected": true,
+        "verdict": "detected",
+        "wafs": [
+          "Cloudflare (Cloudflare Inc.)"
+        ],
+        "reasons": [
+          {
+            "category": "Cloudflare (Cloudflare Inc.)",
+            "message": "Matched header \"cf-ray\" (value: \"7f00aa11bb22cc33-AMS\")"
+          }
+        ],
+        "baselineStatus": 200,
+        "blockedProbes": [],
+        "activeConfirmed": [],
+        "significantDiffs": [],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://legacy.example.com",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [
+          "legacy.example.com.global.prod.fastly.net"
+        ],
+        "resolvedIps": [
+          "151.101.1.57"
+        ],
+        "cnameProviderMatches": [
+          "Fastly"
+        ],
+        "ipProviderMatches": [
+          "Fastly"
+        ],
+        "asn": [],
+        "asnProviderMatches": []
+      },
+      "tlsCert": {
+        "issuer": "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R3 DV TLS CA 2024 Q4",
+        "subject": "CN=legacy.example.com",
+        "subjectAltNames": [
+          "legacy.example.com"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [],
+        "weakProviderMatches": []
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "29d29d15d29d29d21c29d29d29d29dfb2c4d7c4bed3f5fd5e6b4a1ed0bce2d",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 443,
+      "nmapScan": null,
+      "discrepancies": [
+        {
+          "code": "VENDOR_MISMATCH",
+          "severity": "medium",
+          "message": "HTTP layer identified Cloudflare (Cloudflare Inc.), but transport-layer evidence points to a different provider (Fastly). Possible layered setup (one service in front of another), a shared/forwarded header, or a stale signature — worth a manual check.",
+          "basis": "HTTP and network layers each name a vendor, but different ones.",
+          "alternatives": [
+            "Two services stacked (one CDN in front of another).",
+            "A forwarded header from an upstream service.",
+            "A stale signature."
+          ],
+          "verify": [
+            "Look at the full response headers (-v) and the CNAME chain to see which service answers first."
+          ]
+        },
+        {
+          "code": "POTENTIAL_ORIGIN_INFRASTRUCTURE",
+          "severity": "medium",
+          "message": "MODERATE origin hint: mail/SPF records point to 1 host outside the CDN and outside known email services — strongest: 203.0.113.25 (MX mail.example.com (priority 10); SPF mx:mail.example.com in example.com, AS64502 EXAMPLE-VPS-HOSTING (US)). Possible origin infrastructure; NOT confirmed — verify manually before treating it as exposed.",
+          "basis": "Mail (MX/SPF) records point to hosts outside the CDN and outside known mail services.",
+          "alternatives": [
+            "A separate mail server unrelated to the website.",
+            "A mail service this tool does not recognise."
+          ],
+          "verify": [
+            "With permission, check whether the candidate host serves the website."
+          ]
+        }
+      ],
+      "confidence": 65,
+      "confidenceBreakdown": {
+        "cname": 0.4,
+        "tlsCert": 0,
+        "ipRange": 0.15,
+        "http": 0.1,
+        "behaviour": 0
+      },
+      "confidenceExplanation": {
+        "summary": "65% — evidence from CNAME, IP range / network, HTTP.",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "matched",
+            "detail": "points to Fastly",
+            "contribution": 40
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "no_match",
+            "detail": "issuer is not a CDN/WAF provider",
+            "contribution": 0
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "matched",
+            "detail": "IP range: Fastly",
+            "contribution": 15
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "matched",
+            "detail": "signature: Cloudflare (Cloudflare Inc.)",
+            "contribution": 10
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "no_match",
+            "detail": "no probe was blocked",
+            "contribution": 0
+          }
+        ],
+        "limitations": [
+          "Network ownership (ASN) was not checked; enable --asn or --asn-db.",
+          "Mail/SPF origin hints never change this score."
+        ]
+      },
+      "risk": "Medium",
+      "riskReasons": [
+        "VENDOR_MISMATCH: HTTP layer identified Cloudflare (Cloudflare Inc.), but transport-layer evidence points to a different provider (Fastly). Possible layered setup (one service in front of another), a shared/forwarded header, or a stale signature — worth a manual check.",
+        "POTENTIAL_ORIGIN_INFRASTRUCTURE: MODERATE origin hint: mail/SPF records point to 1 host outside the CDN and outside known email services — strongest: 203.0.113.25 (MX mail.example.com (priority 10); SPF mx:mail.example.com in example.com, AS64502 EXAMPLE-VPS-HOSTING (US)). Possible origin infrastructure; NOT confirmed — verify manually before treating it as exposed."
+      ],
+      "mailIntel": {
+        "status": "checked",
+        "domain": "example.com",
+        "mx": {
+          "status": "found",
+          "domain": "example.com",
+          "records": [
+            {
+              "exchange": "mail.example.com",
+              "priority": 10,
+              "addresses": [
+                "203.0.113.25"
+              ],
+              "addressStatus": "resolved",
+              "v4Status": "resolved",
+              "v6Status": "absent"
+            }
+          ],
+          "truncated": false,
+          "errors": []
+        },
+        "spf": {
+          "status": "found",
+          "domain": "example.com",
+          "record": "v=spf1 mx include:_spf.google.com -all",
+          "allQualifier": "-",
+          "mechanisms": [
+            {
+              "domain": "example.com",
+              "qualifier": "+",
+              "type": "mx",
+              "value": null
+            },
+            {
+              "domain": "example.com",
+              "qualifier": "+",
+              "type": "include",
+              "value": "_spf.google.com"
+            },
+            {
+              "domain": "example.com",
+              "qualifier": "-",
+              "type": "all",
+              "value": null
+            }
+          ],
+          "networks": [
+            {
+              "value": "203.0.113.25",
+              "family": 4,
+              "qualifier": "+",
+              "source": "mx:mail.example.com",
+              "domain": "example.com"
+            }
+          ],
+          "thirdParty": [
+            {
+              "provider": "Google Workspace",
+              "via": "include:_spf.google.com",
+              "qualifier": "+"
+            }
+          ],
+          "lookupCount": 1,
+          "partial": false,
+          "warnings": [],
+          "errors": []
+        },
+        "triedDomains": [
+          "example.com"
+        ],
+        "dnsQueries": 4,
+        "budgetExhausted": false
+      },
+      "originHints": {
+        "status": "moderate",
+        "confirmedOriginExposure": false,
+        "behindEdge": true,
+        "siteDomain": "example.com",
+        "candidates": [
+          {
+            "target": "203.0.113.25",
+            "strength": "moderate",
+            "score": 2,
+            "points": 3,
+            "asn": {
+              "ip": "203.0.113.25",
+              "asn": 64502,
+              "name": "EXAMPLE-VPS-HOSTING",
+              "country": "US",
+              "prefix": "203.0.113.0/24",
+              "source": "sample",
+              "kind": "other",
+              "provider": null
+            },
+            "sources": [
+              {
+                "type": "mx",
+                "host": "mail.example.com",
+                "priority": 10
+              },
+              {
+                "type": "spf",
+                "via": "mx:mail.example.com",
+                "host": "mail.example.com",
+                "policy": "example.com"
+              }
+            ],
+            "reasons": [
+              "not a CDN/WAF edge and not a known email service",
+              "named under the site's own domain (mail.example.com)",
+              "owned by AS64502 EXAMPLE-VPS-HOSTING (US), a hosting/ISP network"
+            ]
+          }
+        ],
+        "excluded": [],
+        "thirdPartyMail": [
+          "Google Workspace"
+        ],
+        "limitations": [
+          "Hints only: confirming an origin would require requesting the website directly from the candidate IP, which wafsniffer does not do. Mail servers often run on infrastructure unrelated to the website.",
+          "Mail evidence alone is capped at moderate: \"high\" would need evidence from outside mail records, which wafsniffer does not collect."
+        ],
+        "complete": true,
+        "edgeProviders": [
+          "Fastly"
+        ]
+      }
+    },
+    {
+      "target": "https://intranet.example.com",
+      "ok": true,
+      "analysedHost": "intranet.example.com",
+      "http": {
+        "url": "https://intranet.example.com",
+        "ok": true,
+        "detected": false,
+        "verdict": "generic",
+        "wafs": [],
+        "reasons": [
+          {
+            "category": "Generic WAF",
+            "message": "4 probes got block status codes that a clean request of the same kind did not: SQLi-like (query string) → 403, XSS-like (query string) → 403, SQLi-like (User-Agent) → 403, SQLi-like (Cookie) → 403"
+          }
+        ],
+        "baselineStatus": 200,
+        "blockedProbes": [
+          {
+            "probe": "SQLi-like (query string)",
+            "status": 403
+          },
+          {
+            "probe": "XSS-like (query string)",
+            "status": 403
+          },
+          {
+            "probe": "SQLi-like (User-Agent)",
+            "status": 403
+          },
+          {
+            "probe": "SQLi-like (Cookie)",
+            "status": 403
+          }
+        ],
+        "activeConfirmed": [],
+        "significantDiffs": [],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://intranet.example.com",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [],
+        "resolvedIps": [
+          "198.51.100.7"
+        ],
+        "cnameProviderMatches": [],
+        "ipProviderMatches": [],
+        "asn": [
+          {
+            "ip": "198.51.100.7",
+            "asn": 64503,
+            "name": "EXAMPLE-CORP-NET",
+            "country": "US",
+            "prefix": "198.51.100.0/24",
+            "source": "sample",
+            "kind": "other",
+            "provider": null
+          }
+        ],
+        "asnProviderMatches": []
+      },
+      "tlsCert": {
+        "issuer": "C=US, O=Example Corp, CN=Example Corp Issuing CA",
+        "subject": "CN=intranet.example.com",
+        "subjectAltNames": [
+          "intranet.example.com"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [],
+        "weakProviderMatches": []
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "2ad2ad0002ad2ad00042d42d000000ad9bf51cc3f5a1e29eecb81d0c7b06eb",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 443,
+      "nmapScan": null,
+      "discrepancies": [],
+      "confidence": 75,
+      "confidenceBreakdown": {
+        "cname": null,
+        "tlsCert": 0,
+        "ipRange": 0,
+        "http": 0.08333333333333334,
+        "behaviour": 0.6666666666666666
+      },
+      "confidenceExplanation": {
+        "summary": "75% — attack probes were blocked, so something filters traffic; no CDN/WAF edge was seen (likely an on-server or hosting-provider WAF).",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "not_applicable",
+            "detail": "host has no CNAME (apex or plain A record)",
+            "contribution": null
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "no_match",
+            "detail": "issuer is not a CDN/WAF provider",
+            "contribution": 0
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "no_match",
+            "detail": "owned by AS64503 EXAMPLE-CORP-NET (US)",
+            "contribution": 0
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "partial",
+            "detail": "probes were blocked, but no vendor signature matched",
+            "contribution": 8.3
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "matched",
+            "detail": "4 different attack probes blocked (403) while normal requests passed",
+            "contribution": 66.7
+          }
+        ],
+        "limitations": []
+      },
+      "risk": "Low",
+      "riskReasons": [
+        "No corroborating or conflicting signals found across any layer."
+      ]
+    },
+    {
+      "target": "https://search.example.com",
+      "ok": true,
+      "analysedHost": "search.example.com",
+      "http": {
+        "url": "https://search.example.com",
+        "ok": true,
+        "detected": false,
+        "verdict": "inconclusive",
+        "wafs": [],
+        "reasons": [
+          {
+            "category": "Inconclusive",
+            "message": "Probe \"XSS-like (query string)\" changed the response compared with a clean request of the same kind"
+          }
+        ],
+        "baselineStatus": 200,
+        "blockedProbes": [],
+        "activeConfirmed": [],
+        "significantDiffs": [
+          {
+            "probe": "XSS-like (query string)"
+          }
+        ],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://search.example.com",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [],
+        "resolvedIps": [
+          "192.0.2.80"
+        ],
+        "cnameProviderMatches": [],
+        "ipProviderMatches": [],
+        "asn": [],
+        "asnProviderMatches": []
+      },
+      "tlsCert": {
+        "issuer": "C=US, O=Let's Encrypt, CN=R10",
+        "subject": "CN=search.example.com",
+        "subjectAltNames": [
+          "search.example.com"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [],
+        "weakProviderMatches": []
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "2ad2ad16d2ad2ad22c42d42d00042d58c7162162b6a603d3d90a2b76865b53",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 443,
+      "nmapScan": null,
+      "discrepancies": [],
+      "confidence": 4,
+      "confidenceBreakdown": {
+        "cname": null,
+        "tlsCert": 0,
+        "ipRange": 0,
+        "http": 0.04166666666666667,
+        "behaviour": 0
+      },
+      "confidenceExplanation": {
+        "summary": "4% — only weak HTTP evidence; no layer named a CDN/WAF.",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "not_applicable",
+            "detail": "host has no CNAME (apex or plain A record)",
+            "contribution": null
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "no_match",
+            "detail": "issuer is not a CDN/WAF provider",
+            "contribution": 0
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "no_match",
+            "detail": "not in a known CDN/WAF range (network owner not checked — --asn/--asn-db)",
+            "contribution": 0
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "partial",
+            "detail": "inconclusive: response changes or a single blocked probe",
+            "contribution": 4.2
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "no_match",
+            "detail": "no probe was blocked",
+            "contribution": 0
+          }
+        ],
+        "limitations": [
+          "Network ownership (ASN) was not checked; enable --asn or --asn-db."
+        ]
+      },
+      "risk": "Low",
+      "riskReasons": [
+        "No corroborating or conflicting signals found across any layer."
+      ]
+    },
+    {
+      "target": "https://static.example.net",
+      "ok": true,
+      "analysedHost": "static.example.net",
+      "http": {
+        "url": "https://static.example.net",
+        "ok": true,
+        "detected": false,
+        "verdict": "none",
+        "wafs": [],
+        "reasons": [],
+        "baselineStatus": 200,
+        "blockedProbes": [],
+        "activeConfirmed": [],
+        "significantDiffs": [],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://static.example.net",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [
+          "static.example.net.global.prod.fastly.net"
+        ],
+        "resolvedIps": [
+          "151.101.65.57"
+        ],
+        "cnameProviderMatches": [
+          "Fastly"
+        ],
+        "ipProviderMatches": [
+          "Fastly"
+        ],
+        "asn": [],
+        "asnProviderMatches": []
+      },
+      "tlsCert": {
+        "issuer": "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R3 DV TLS CA 2024 Q4",
+        "subject": "CN=static.example.net",
+        "subjectAltNames": [
+          "static.example.net"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [],
+        "weakProviderMatches": []
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "29d29d15d29d29d21c29d29d29d29dfb2c4d7c4bed3f5fd5e6b4a1ed0bce2d",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 443,
+      "nmapScan": null,
+      "discrepancies": [
+        {
+          "code": "HIDDEN_CDN",
+          "severity": "info",
+          "message": "Transport layer indicates Fastly infrastructure, but no WAF signature matched at the HTTP layer. Likely a CDN/proxy without an active WAF ruleset, or a WAF not in the current signature set.",
+          "basis": "DNS/TLS/IP point to a CDN; no WAF signature matched over HTTP.",
+          "alternatives": [
+            "The CDN is used for caching only, with no WAF rules enabled.",
+            "A WAF is active but not in the signature set, or only blocks real attacks."
+          ],
+          "verify": [
+            "Check the CDN account (or ask its owner) whether WAF rules are enabled.",
+            "Re-run with -a -v and look for blocked probes (only on a site you are allowed to test)."
+          ]
+        }
+      ],
+      "confidence": 55,
+      "confidenceBreakdown": {
+        "cname": 0.4,
+        "tlsCert": 0,
+        "ipRange": 0.15,
+        "http": 0,
+        "behaviour": 0
+      },
+      "confidenceExplanation": {
+        "summary": "55% — evidence from CNAME, IP range / network.",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "matched",
+            "detail": "points to Fastly",
+            "contribution": 40
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "no_match",
+            "detail": "issuer is not a CDN/WAF provider",
+            "contribution": 0
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "matched",
+            "detail": "IP range: Fastly",
+            "contribution": 15
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "no_match",
+            "detail": "no signature, no blocking",
+            "contribution": 0
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "no_match",
+            "detail": "no probe was blocked",
+            "contribution": 0
+          }
+        ],
+        "limitations": [
+          "Network ownership (ASN) was not checked; enable --asn or --asn-db."
+        ]
+      },
+      "risk": "Low",
+      "riskReasons": [
+        "HIDDEN_CDN: Transport layer indicates Fastly infrastructure, but no WAF signature matched at the HTTP layer. Likely a CDN/proxy without an active WAF ruleset, or a WAF not in the current signature set."
+      ]
+    },
+    {
+      "target": "https://docs.example.net",
+      "ok": true,
+      "analysedHost": "docs.example.net",
+      "http": {
+        "url": "https://docs.example.net",
+        "ok": true,
+        "detected": true,
+        "verdict": "edge",
+        "wafs": [
+          "Fastly (Fastly CDN)"
+        ],
+        "reasons": [
+          {
+            "category": "Fastly (Fastly CDN)",
+            "message": "Matched header \"x-fastly-request-id\" (value: \"4f1c0e2a9b\")"
+          }
+        ],
+        "baselineStatus": 200,
+        "blockedProbes": [],
+        "activeConfirmed": [],
+        "significantDiffs": [],
+        "inconclusiveProbes": [],
+        "finalUrl": "https://docs.example.net",
+        "crossSiteRedirect": false,
+        "clientBlocked": false
+      },
+      "dns": {
+        "cnameChain": [
+          "docs.example.net.global.prod.fastly.net"
+        ],
+        "resolvedIps": [
+          "151.101.1.57"
+        ],
+        "cnameProviderMatches": [
+          "Fastly"
+        ],
+        "ipProviderMatches": [
+          "Fastly"
+        ],
+        "asn": [],
+        "asnProviderMatches": []
+      },
+      "tlsCert": {
+        "issuer": "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R3 DV TLS CA 2024 Q4",
+        "subject": "CN=docs.example.net",
+        "subjectAltNames": [
+          "docs.example.net"
+        ],
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "protocol": "TLSv1.3",
+        "providerMatches": [],
+        "weakProviderMatches": []
+      },
+      "jarmIntel": {
+        "method": "jarm",
+        "jarm": "29d29d15d29d29d21c29d29d29d29dfb2c4d7c4bed3f5fd5e6b4a1ed0bce2d",
+        "ja3s": null,
+        "referenceMatch": null,
+        "timedOut": false
+      },
+      "tlsPort": 443,
+      "nmapScan": null,
+      "discrepancies": [
+        {
+          "code": "CDN_CONFIRMED",
+          "severity": "info",
+          "message": "HTTP headers and the transport layer agree: Fastly (Fastly CDN) (Fastly) serves this site. No active WAF was identified (no blocking or block page seen).",
+          "basis": "A CDN / hosting fingerprint in the HTTP headers matches what DNS, IP or certificate show.",
+          "alternatives": [
+            "A WAF may still be active on that CDN but did not block these probes (monitoring mode, or rules for other attack types)."
+          ],
+          "verify": [
+            "If blocking matters, ask the site owner whether the CDN's WAF rules are on, or test with -a -v (only on a site you are allowed to test)."
+          ]
+        }
+      ],
+      "confidence": 65,
+      "confidenceBreakdown": {
+        "cname": 0.4,
+        "tlsCert": 0,
+        "ipRange": 0.15,
+        "http": 0.1,
+        "behaviour": 0
+      },
+      "confidenceExplanation": {
+        "summary": "65% — evidence from CNAME, IP range / network, HTTP.",
+        "evidence": [
+          {
+            "category": "cname",
+            "label": "CNAME",
+            "state": "matched",
+            "detail": "points to Fastly",
+            "contribution": 40
+          },
+          {
+            "category": "tlsCert",
+            "label": "TLS certificate",
+            "state": "no_match",
+            "detail": "issuer is not a CDN/WAF provider",
+            "contribution": 0
+          },
+          {
+            "category": "ipRange",
+            "label": "IP range / network",
+            "state": "matched",
+            "detail": "IP range: Fastly",
+            "contribution": 15
+          },
+          {
+            "category": "http",
+            "label": "HTTP",
+            "state": "matched",
+            "detail": "signature: Fastly (Fastly CDN)",
+            "contribution": 10
+          },
+          {
+            "category": "behaviour",
+            "label": "Blocking observed",
+            "state": "no_match",
+            "detail": "no probe was blocked",
+            "contribution": 0
+          }
+        ],
+        "limitations": [
+          "Network ownership (ASN) was not checked; enable --asn or --asn-db."
+        ]
+      },
+      "risk": "Low",
+      "riskReasons": [
+        "CDN_CONFIRMED: HTTP headers and the transport layer agree: Fastly (Fastly CDN) (Fastly) serves this site. No active WAF was identified (no blocking or block page seen)."
+      ]
+    },
+    {
+      "target": "https://old.example.com",
+      "ok": false,
+      "reason": "Could not reach target (fetch failed — ENOTFOUND: getaddrinfo ENOTFOUND old.example.com)"
+    }
+  ]
+}

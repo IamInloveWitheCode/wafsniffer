@@ -1,0 +1,8 @@
+node_modules/
+coverage/
+crash.log
+# scan output — don't commit results of scanning real sites
+*.html
+!docs/**/*.html
+*.csv
+report*.json

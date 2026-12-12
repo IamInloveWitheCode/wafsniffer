@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-twWPysJbWuP54h/da7VFwo+xlxXXAPcSK91qG0ShygI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="generator" content="wafsniffer 2.18.2">
+<title>wafsniffer — WAF Detection Report</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--soft:#f1f5f9;--accent:#2563eb;--accent2:#7c3aed;--shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.04)}
+html[data-theme=dark]{--bg:#0b1020;--card:#121a2e;--text:#e2e8f0;--muted:#94a3b8;--border:#24304a;--soft:#18223a;--accent:#60a5fa;--accent2:#a78bfa;--shadow:0 1px 2px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 40px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+code,.hash{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+h1{margin:0;font-size:26px;letter-spacing:-.02em}
+h1 .brand{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:17px;margin:0 0 14px}h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px}
+h4{font-size:13px;margin:18px 0 8px}h4:first-child{margin-top:0}
+.muted{color:var(--muted)}.err{color:#dc2626}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.meta{color:var(--muted);font-size:13px;margin-top:6px}
+.meta .note{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--border)}
+.actions{display:flex;gap:8px}
+.btn{font:inherit;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.stat-bad:before{background:#dc2626}.stat-warn:before{background:#eab308}.stat-good:before{background:#22c55e}
+.stat-value{font-size:28px;font-weight:700;letter-spacing:-.02em}.stat-bad .stat-value{color:#dc2626}
+.stat-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.key-list,.findings,.reasons{list-style:none;margin:0;padding:0}
+.kf,.findings li{border-left:4px solid var(--border);background:var(--soft);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.kf p,.findings p{margin:6px 0 0;color:var(--muted)}
+.findings .guidance{margin-top:6px;font-size:.9em}.findings .guidance summary{cursor:pointer;color:var(--muted)}.findings .guidance ul{margin:4px 0 4px 18px;padding:0}.findings .guidance li{border:0;background:none;padding:0;margin:2px 0}
+.kf-target{font-weight:600;margin:0 6px}.kf-code{color:var(--muted)}
+.all-clear{margin:0;padding:12px 14px;border-radius:8px;background:rgba(34,197,94,.1);color:#15803d}
+html[data-theme=dark] .all-clear{color:#4ade80}
+.sev-border-critical{border-left-color:#dc2626!important}.sev-border-high{border-left-color:#f97316!important}.sev-border-medium{border-left-color:#eab308!important}.sev-border-info{border-left-color:#0ea5e9!important}.sev-border-ok{border-left-color:#22c55e!important}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.charts .card{margin:0}.chart svg{max-width:100%;height:auto}
+.donut-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.legend{display:grid;gap:4px;font-size:13px}.legend-item{display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+svg text{fill:var(--text)}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.v-detected{background:rgba(37,99,235,.12);color:#1d4ed8;border-color:rgba(37,99,235,.25)}
+.v-generic{background:rgba(124,58,237,.12);color:#6d28d9;border-color:rgba(124,58,237,.25)}
+.v-edge{background:rgba(8,145,178,.12);color:#0e7490;border-color:rgba(8,145,178,.3)}
+.v-inconclusive{background:rgba(234,179,8,.15);color:#a16207;border-color:rgba(234,179,8,.3)}
+.v-none{background:var(--soft);color:var(--muted);border-color:var(--border)}
+.v-failed{background:rgba(148,163,184,.15);color:var(--muted);border:1px dashed var(--muted)}
+.risk-critical,.sev-critical{background:#dc2626;color:#fff}
+.risk-high,.sev-high{background:rgba(249,115,22,.15);color:#c2410c;border-color:rgba(249,115,22,.35)}
+.risk-medium,.sev-medium{background:rgba(234,179,8,.15);color:#a16207;border-color:rgba(234,179,8,.35)}
+.risk-not{background:var(--soft);color:var(--muted);border-color:var(--border);border-style:dashed}
+.risk-low,.sev-ok{background:rgba(34,197,94,.12);color:#15803d;border-color:rgba(34,197,94,.3)}
+.sev-info{background:rgba(14,165,233,.12);color:#0369a1;border-color:rgba(14,165,233,.3)}
+html[data-theme=dark] .v-detected{color:#93c5fd}html[data-theme=dark] .v-generic{color:#c4b5fd}html[data-theme=dark] .v-edge{color:#67e8f9}html[data-theme=dark] .v-inconclusive,html[data-theme=dark] .risk-medium,html[data-theme=dark] .sev-medium{color:#fde047}
+html[data-theme=dark] .risk-high,html[data-theme=dark] .sev-high{color:#fdba74}html[data-theme=dark] .risk-low,html[data-theme=dark] .sev-ok{color:#86efac}html[data-theme=dark] .sev-info{color:#7dd3fc}
+.flag{display:inline-block;font:11.5px ui-monospace,Menlo,Consolas,monospace;padding:1px 6px;border-radius:5px;margin:1px 0;border:1px solid transparent}
+.table-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.table-head h2{margin:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#q{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--soft);color:var(--text);min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--text)}
+th[aria-sort=ascending]:after{content:" ▲"}th[aria-sort=descending]:after{content:" ▼"}
+td{padding:10px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+.t-target a{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--text);font-weight:600}
+.t-wafs{max-width:260px}
+.conf-cell{display:flex;align-items:center;gap:8px;min-width:150px}.conf-cell b{width:40px;text-align:right}
+.cbar{flex:1;display:flex;height:8px;border-radius:999px;background:var(--soft);overflow:hidden;border:1px solid var(--border);min-width:90px}
+.cbar span{height:100%}
+.cbar-legend{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.cbar-legend i,.bd-item i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.table-count{margin:10px 0 0;font-size:12.5px}
+.breakdown{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px}.bd-zero{opacity:.5}
+.details-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 12px}.details-head h2{margin:0}
+.detail{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:var(--shadow)}
+.risk-edge-critical{border-left-color:#dc2626}.risk-edge-high{border-left-color:#f97316}.risk-edge-medium{border-left-color:#eab308}.risk-edge-low{border-left-color:#22c55e}
+.detail:target{outline:2px solid var(--accent);outline-offset:2px}
+summary{list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 16px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"▸";color:var(--muted);transition:transform .15s}details[open] summary:before{transform:rotate(90deg)}
+.d-target{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;margin-right:auto}
+.d-conf{font-weight:700;min-width:44px;text-align:right}
+.d-body{padding:4px 18px 18px;border-top:1px solid var(--border)}
+.d-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;padding-top:14px}
+.kvs{margin:0;display:grid;gap:8px}.kv{display:grid;grid-template-columns:130px 1fr;gap:10px}
+.kv dt{color:var(--muted);font-size:12.5px}.kv dd{margin:0;word-break:break-word;font-size:13px}
+.hash{background:var(--soft);padding:2px 6px;border-radius:5px;word-break:break-all}
+.copy{font:11px system-ui,sans-serif;padding:1px 7px;border-radius:5px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;margin-left:4px}
+.copy:hover{color:var(--accent);border-color:var(--accent)}.copy.done{color:#16a34a;border-color:#16a34a}
+.reasons li{padding:4px 0;font-size:13px}.r-cat{font-weight:600}
+.ports{display:flex;flex-wrap:wrap;gap:6px}.port{font:12.5px ui-monospace,Menlo,Consolas,monospace;padding:3px 8px;border-radius:6px;background:var(--soft);border:1px solid var(--border)}.port small{color:var(--muted)}
+footer{margin-top:30px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+.t-asn{font-size:11.5px;color:var(--muted);margin-top:2px}
+.t-asn .asn-other{color:#b45309}html[data-theme=dark] .t-asn .asn-other{color:#fbbf24}
+.badge.asn-edge{background:rgba(37,99,235,.12);color:#1d4ed8;border-color:rgba(37,99,235,.25)}
+.badge.asn-cloud{background:var(--soft);color:var(--muted);border-color:var(--border)}
+.badge.asn-other{background:rgba(234,179,8,.15);color:#a16207;border-color:rgba(234,179,8,.3)}
+.badge.asn-edge,.badge.asn-cloud,.badge.asn-other{font-size:11px;padding:1px 7px;margin-left:4px}
+html[data-theme=dark] .badge.asn-edge{color:#93c5fd}html[data-theme=dark] .badge.asn-other{color:#fde047}
+.why{margin:8px 0 6px;font-size:13px}
+.evidence{list-style:none;margin:0 0 6px;padding:0;font-size:12.5px}
+.evidence li{display:grid;grid-template-columns:12px 120px 112px 1fr 52px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--border)}
+.evidence i{width:9px;height:9px;border-radius:2px}.ev-label{font-weight:600}.ev-detail{color:var(--muted)}.ev-pts{text-align:right;font-weight:600}
+.state{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;text-align:center;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+.st-matched{background:rgba(34,197,94,.12);color:#15803d;border-color:rgba(34,197,94,.3)}
+.st-partial{background:rgba(234,179,8,.15);color:#a16207;border-color:rgba(234,179,8,.3)}
+.st-failed{background:rgba(220,38,38,.1);color:#b91c1c;border-color:rgba(220,38,38,.3);border-style:dashed}
+.st-not_checked,.st-not_applicable{border-style:dashed}
+html[data-theme=dark] .st-matched{color:#86efac}html[data-theme=dark] .st-partial{color:#fde047}html[data-theme=dark] .st-failed{color:#fca5a5}
+.limits{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--muted)}
+.infra{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.infra-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.d-grid>div,.infra-grid>div{min-width:0}
+.mini td{word-break:break-word}.mini .badge{white-space:normal}
+h5{font-size:12.5px;margin:12px 0 6px}h5:first-child{margin-top:0}
+.mini{width:100%;font-size:12.5px}.mini tbody tr{cursor:default}.mini tbody tr:hover{background:none}.mini th,.mini td{padding:4px 6px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.spf{display:block;background:var(--soft);padding:6px 8px;border-radius:6px;word-break:break-all;margin-bottom:6px}
+.badge.tp{background:var(--soft);color:var(--muted);border-color:var(--border);font-size:11px}
+.hint-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-weight:600}
+.hint-high{background:#ea580c;color:#fff}.hint-moderate{background:rgba(234,179,8,.18);color:#a16207;border-color:rgba(234,179,8,.35)}
+.hint-low{background:rgba(14,165,233,.12);color:#0369a1;border-color:rgba(14,165,233,.3)}
+.hint-none,.hint-not_applicable,.hint-unknown,.hint-incomplete{background:var(--soft);color:var(--muted);border-color:var(--border)}
+html[data-theme=dark] .hint-moderate{color:#fde047}html[data-theme=dark] .hint-low{color:#7dd3fc}
+.cands{list-style:none;margin:0;padding:0}.cands li{padding:8px 10px;margin-bottom:6px;border-radius:8px;background:var(--soft);font-size:13px}
+.reasons-inline{font-size:12px;margin-top:3px}
+.mini-details summary{padding:4px 0;font-size:12px;color:var(--muted)}.mini-details summary:before{content:""}
+.hidden{display:none!important}
+@media (max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}.d-grid,.infra-grid{grid-template-columns:1fr}.evidence li{grid-template-columns:12px 1fr auto;}.evidence .ev-detail{grid-column:2/4}.ev-pts{display:none}}
+@media print{
+  :root,html[data-theme=dark]{--bg:#fff;--card:#fff;--text:#000;--muted:#555;--border:#ccc;--soft:#f4f4f4;--shadow:none}
+  .actions,.toolbar,.details-head .btn,.copy,.cbar-legend{display:none!important}
+  .wrap{max-width:none;padding:0}.card,.detail,.stat{break-inside:avoid}
+  .hidden{display:table-row!important}
+  summary:before{display:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="brand">wafsniffer</span> WAF Detection Report</h1>
+      <div class="meta">Generated 2026-11-28 16:25 UTC · wafsniffer v2.18.2 · 12 targets<span class="note">ASN source: offline iptoasn database</span><span class="note">Mail intelligence (MX/SPF) on</span></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="print">Print / PDF</button>
+      <button type="button" class="btn" id="theme">Dark mode</button>
+    </div>
+  </header>
+
+  <section class="stats"><div class="stat "><div class="stat-value">12</div><div class="stat-label">Targets scanned</div></div><div class="stat "><div class="stat-value">8</div><div class="stat-label">WAF found (named + generic)</div></div><div class="stat stat-bad"><div class="stat-value">3</div><div class="stat-label">Need attention</div></div><div class="stat "><div class="stat-value">58%</div><div class="stat-label">Avg. confidence</div></div><div class="stat stat-warn"><div class="stat-value">1</div><div class="stat-label">Failed scans</div></div></section>
+  <section class="card"><h2>Key findings</h2><ul class="key-list"><li class="kf sev-border-high">
+          <span class="badge sev-high">high</span>
+          <a href="#t-2" class="kf-target">https://api.example.com</a>
+          <code class="kf-code">POTENTIAL_ORIGIN_EXPOSURE</code>
+          <p>HTTP layer identified Incapsula (Imperva Inc.), but no matching CDN/edge signal was found in DNS (CNAME/IP/ASN) or the TLS certificate. The resolved IPs belong to AS64500 EXAMPLE-HOSTING-AS (US) — not a dedicated CDN/WAF edge network. If the site&#39;s traffic really reaches that network directly, the WAF may be bypassable. Not verified: wafsniffer does not connect to the origin.</p>
+        </li><li class="kf sev-border-medium">
+          <span class="badge sev-medium">medium</span>
+          <a href="#t-3" class="kf-target">https://origin.example.org</a>
+          <code class="kf-code">POTENTIAL_ORIGIN_EXPOSURE</code>
+          <p>HTTP layer identified Cloudflare (Cloudflare Inc.), but no matching CDN/edge signal was found in DNS (CNAME/IP) or the TLS certificate. This can mean the site is reachable without passing through the WAF, but it can also be a gap in this tool&#39;s provider data. Not verified: wafsniffer does not connect to the origin.</p>
+        </li><li class="kf sev-border-medium">
+          <span class="badge sev-medium">medium</span>
+          <a href="#t-3" class="kf-target">https://origin.example.org</a>
+          <code class="kf-code">ORIGIN_CERTIFICATE_SERVED</code>
+          <p>The server presented a Cloudflare Origin CA certificate. Cloudflare&#39;s edge never shows this certificate to visitors, so this connection reached the origin server directly — while the HTTP layer identified Cloudflare (Cloudflare Inc.). If the site is meant to be behind Cloudflare, its origin may be reachable around the WAF.</p>
+        </li><li class="kf sev-border-medium">
+          <span class="badge sev-medium">medium</span>
+          <a href="#t-7" class="kf-target">https://legacy.example.com</a>
+          <code class="kf-code">VENDOR_MISMATCH</code>
+          <p>HTTP layer identified Cloudflare (Cloudflare Inc.), but transport-layer evidence points to a different provider (Fastly). Possible layered setup (one service in front of another), a shared/forwarded header, or a stale signature — worth a manual check.</p>
+        </li><li class="kf sev-border-medium">
+          <span class="badge sev-medium">medium</span>
+          <a href="#t-7" class="kf-target">https://legacy.example.com</a>
+          <code class="kf-code">POTENTIAL_ORIGIN_INFRASTRUCTURE</code>
+          <p>MODERATE origin hint: mail/SPF records point to 1 host outside the CDN and outside known email services — strongest: 203.0.113.25 (MX mail.example.com (priority 10); SPF mx:mail.example.com in example.com, AS64502 EXAMPLE-VPS-HOSTING (US)). Possible origin infrastructure; NOT confirmed — verify manually before treating it as exposed.</p>
+        </li></ul><p class="muted">1 target could not be scanned — see "Failed" in the table.</p></section>
+  <section class="charts">
+    <div class="card chart">
+      <h3>Risk distribution</h3>
+      <div class="donut-row"><svg width="150" height="150" viewBox="0 0 150 150">
+    <circle cx="75" cy="75" r="63" fill="none" stroke="#f97316" stroke-width="24"
+        stroke-dasharray="32.98672286269283 362.8539514896211" stroke-dashoffset="0" transform="rotate(-90 75 75)">
+        <title>High: 1</title>
+      </circle>
+<circle cx="75" cy="75" r="63" fill="none" stroke="#eab308" stroke-width="24"
+        stroke-dasharray="65.97344572538566 329.8672286269283" stroke-dashoffset="-32.98672286269283" transform="rotate(-90 75 75)">
+        <title>Medium: 2</title>
+      </circle>
+<circle cx="75" cy="75" r="63" fill="none" stroke="#22c55e" stroke-width="24"
+        stroke-dasharray="263.89378290154264 131.94689145077132" stroke-dashoffset="-98.96016858807849" transform="rotate(-90 75 75)">
+        <title>Low: 8</title>
+      </circle>
+<circle cx="75" cy="75" r="63" fill="none" stroke="#94a3b8" stroke-width="24"
+        stroke-dasharray="32.98672286269283 362.8539514896211" stroke-dashoffset="-362.8539514896211" transform="rotate(-90 75 75)">
+        <title>Failed: 1</title>
+      </circle>
+    <text x="75" y="69" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">12</text>
+    <text x="75" y="89" text-anchor="middle" font-size="11" fill="#6b7280">targets</text>
+  </svg><div class="legend"><div class="legend-item"><span class="dot" style="background:#dc2626"></span>Critical <strong>0</strong></div><div class="legend-item"><span class="dot" style="background:#f97316"></span>High <strong>1</strong></div><div class="legend-item"><span class="dot" style="background:#eab308"></span>Medium <strong>2</strong></div><div class="legend-item"><span class="dot" style="background:#22c55e"></span>Low <strong>8</strong></div><div class="legend-item"><span class="dot" style="background:#94a3b8"></span>Failed <strong>1</strong></div></div></div>
+    </div>
+    <div class="card chart">
+      <h3>Verdicts</h3>
+      <svg width="380" height="192" viewBox="0 0 380 192">
+        <text x="152" y="11" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">WAF detected</text>
+        <rect x="160" y="0" width="170" height="22" rx="4" fill="#2563eb">
+          <title>WAF detected: 7</title>
+        </rect>
+        <text x="338" y="11" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">7</text>
+
+        <text x="152" y="43" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">Generic WAF/IPS</text>
+        <rect x="160" y="32" width="24.285714285714285" height="22" rx="4" fill="#7c3aed">
+          <title>Generic WAF/IPS: 1</title>
+        </rect>
+        <text x="192.28571428571428" y="43" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">1</text>
+
+        <text x="152" y="75" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">CDN/edge identified</text>
+        <rect x="160" y="64" width="24.285714285714285" height="22" rx="4" fill="#0891b2">
+          <title>CDN/edge identified: 1</title>
+        </rect>
+        <text x="192.28571428571428" y="75" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">1</text>
+
+        <text x="152" y="107" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">Inconclusive</text>
+        <rect x="160" y="96" width="24.285714285714285" height="22" rx="4" fill="#eab308">
+          <title>Inconclusive: 1</title>
+        </rect>
+        <text x="192.28571428571428" y="107" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">1</text>
+
+        <text x="152" y="139" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">No WAF found</text>
+        <rect x="160" y="128" width="24.285714285714285" height="22" rx="4" fill="#64748b">
+          <title>No WAF found: 1</title>
+        </rect>
+        <text x="192.28571428571428" y="139" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">1</text>
+
+        <text x="152" y="171" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">Scan failed</text>
+        <rect x="160" y="160" width="24.285714285714285" height="22" rx="4" fill="#94a3b8">
+          <title>Scan failed: 1</title>
+        </rect>
+        <text x="192.28571428571428" y="171" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">1</text></svg>
+    </div>
+    <div class="card chart">
+      <h3>WAF vendors</h3>
+      <svg width="380" height="160" viewBox="0 0 380 160">
+        <text x="152" y="11" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">Cloudflare</text>
+        <rect x="160" y="0" width="170" height="22" rx="4" fill="#0284c7">
+          <title>Cloudflare: 3</title>
+        </rect>
+        <text x="338" y="11" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">3</text>
+
+        <text x="152" y="43" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">Incapsula</text>
+        <rect x="160" y="32" width="56.666666666666664" height="22" rx="4" fill="#0284c7">
+          <title>Incapsula: 1</title>
+        </rect>
+        <text x="224.66666666666666" y="43" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">1</text>
+
+        <text x="152" y="75" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">Cloudfront</text>
+        <rect x="160" y="64" width="56.666666666666664" height="22" rx="4" fill="#0284c7">
+          <title>Cloudfront: 1</title>
+        </rect>
+        <text x="224.66666666666666" y="75" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">1</text>
+
+        <text x="152" y="107" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">AWS Elastic Load Bala…</text>
+        <rect x="160" y="96" width="56.666666666666664" height="22" rx="4" fill="#0284c7">
+          <title>AWS Elastic Load Balancer: 1</title>
+        </rect>
+        <text x="224.66666666666666" y="107" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">1</text>
+
+        <text x="152" y="139" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#374151">BIG-IP AppSec Manager</text>
+        <rect x="160" y="128" width="56.666666666666664" height="22" rx="4" fill="#0284c7">
+          <title>BIG-IP AppSec Manager: 1</title>
+        </rect>
+        <text x="224.66666666666666" y="139" dominant-baseline="middle" font-size="12" font-weight="600" fill="#111827">1</text></svg>
+    </div>
+  </section>
+  <section class="card">
+    <div class="table-head">
+      <h2>Results</h2>
+      <div class="toolbar" role="toolbar">
+        <input type="search" id="q" placeholder="Search targets, IPs, findings…" title="Searches targets, WAFs, IPs, CNAMEs, providers, certificate issuers and finding codes" aria-label="Search results">
+        <div class="chips" role="group" aria-label="Filter results">
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="issues" title="Critical, high or medium risk">Needs attention</button>
+          <button type="button" class="chip" data-filter="waf">WAF found</button>
+          <button type="button" class="chip" data-filter="inconclusive">Inconclusive</button>
+          <button type="button" class="chip" data-filter="hints" title="Targets with a low, moderate or high origin hint (--mail-intel)">Origin hints</button>
+          <button type="button" class="chip" data-filter="failed">Failed</button>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="results">
+        <thead><tr>
+          <th data-sort="target" scope="col">Target</th>
+          <th data-sort="verdict" scope="col">Verdict</th>
+          <th scope="col">WAF(s)</th>
+          <th data-sort="conf" scope="col">Confidence</th>
+          <th data-sort="risk" scope="col" aria-sort="descending">Risk</th>
+          <th scope="col">Findings</th>
+        </tr></thead>
+        <tbody><tr data-target="https://api.example.com" data-verdict="5" data-vkey="detected"
+          data-conf="17" data-risk="3" data-group="issues" data-hint="no"
+          data-search="https://api.example.com incapsula (imperva inc.) waf detected high potential_origin_exposure 198.51.100.24 as64500 example-hosting-as not a cdn/waf network c=us, o=let&#39;s encrypt, cn=r11  " data-href="#t-2">
+        <td class="t-target"><a href="#t-2">https://api.example.com</a><div class="t-asn"><span class="asn-other">AS64500 EXAMPLE-HOSTING-AS</span></div></td>
+        <td><span class="badge v-detected">WAF detected</span></td>
+        <td class="t-wafs">Incapsula (Imperva Inc.)</td>
+        <td class="t-conf"><div class="conf-cell"><b>17%</b><div class="cbar" role="img" aria-label="Confidence 17 percent"><span style="width:16.7%;background:#f59e0b" title="HTTP: +16.7%"></span></div></div></td>
+        <td><span class="badge risk-high">High</span></td>
+        <td class="t-flags"><span class="flag sev-high">POTENTIAL_ORIGIN_EXPOSURE</span></td>
+      </tr><tr data-target="https://legacy.example.com" data-verdict="5" data-vkey="detected"
+          data-conf="65" data-risk="2" data-group="issues" data-hint="yes"
+          data-search="https://legacy.example.com cloudflare (cloudflare inc.) waf detected medium vendor_mismatch potential_origin_infrastructure legacy.example.com.global.prod.fastly.net 151.101.1.57 fastly fastly c=be, o=globalsign nv-sa, cn=globalsign atlas r3 dv tls ca 2024 q4 mail.example.com 203.0.113.25 203.0.113.25 google workspace origin hint moderate " data-href="#t-7">
+        <td class="t-target"><a href="#t-7">https://legacy.example.com</a></td>
+        <td><span class="badge v-detected">WAF detected</span></td>
+        <td class="t-wafs">Cloudflare (Cloudflare Inc.)</td>
+        <td class="t-conf"><div class="conf-cell"><b>65%</b><div class="cbar" role="img" aria-label="Confidence 65 percent"><span style="width:40%;background:#6366f1" title="CNAME: +40%"></span><span style="width:15%;background:#14b8a6" title="IP range: +15%"></span><span style="width:10%;background:#f59e0b" title="HTTP: +10%"></span></div></div></td>
+        <td><span class="badge risk-medium">Medium</span></td>
+        <td class="t-flags"><span class="flag sev-medium">VENDOR_MISMATCH</span> <span class="flag sev-medium">POTENTIAL_ORIGIN_INFRASTRUCTURE</span></td>
+      </tr><tr data-target="https://origin.example.org" data-verdict="5" data-vkey="detected"
+          data-conf="17" data-risk="2" data-group="issues" data-hint="no"
+          data-search="https://origin.example.org cloudflare (cloudflare inc.) waf detected medium potential_origin_exposure origin_certificate_served 203.0.113.60 o=cloudflare, inc., ou=cloudflare origin ssl certificate authority, cn=cloudflare origin ssl certificate authority  " data-href="#t-3">
+        <td class="t-target"><a href="#t-3">https://origin.example.org</a></td>
+        <td><span class="badge v-detected">WAF detected</span></td>
+        <td class="t-wafs">Cloudflare (Cloudflare Inc.)</td>
+        <td class="t-conf"><div class="conf-cell"><b>17%</b><div class="cbar" role="img" aria-label="Confidence 17 percent"><span style="width:16.7%;background:#f59e0b" title="HTTP: +16.7%"></span></div></div></td>
+        <td><span class="badge risk-medium">Medium</span></td>
+        <td class="t-flags"><span class="flag sev-medium">POTENTIAL_ORIGIN_EXPOSURE</span> <span class="flag sev-medium">ORIGIN_CERTIFICATE_SERVED</span></td>
+      </tr><tr data-target="https://shop.example.com" data-verdict="5" data-vkey="detected"
+          data-conf="100" data-risk="1" data-group="ok" data-hint="no"
+          data-search="https://shop.example.com cloudflare (cloudflare inc.) waf detected low consistent_waf_deployment shop.example.com.cdn.cloudflare.net 104.16.123.96 cloudflare cloudflare cloudflare as13335 cloudflarenet cdn/waf edge c=us, o=cloudflare, inc., cn=cloudflare inc ecc ca-3  " data-href="#t-1">
+        <td class="t-target"><a href="#t-1">https://shop.example.com</a><div class="t-asn"><span class="asn-edge">AS13335 CLOUDFLARENET</span></div></td>
+        <td><span class="badge v-detected">WAF detected</span></td>
+        <td class="t-wafs">Cloudflare (Cloudflare Inc.)</td>
+        <td class="t-conf"><div class="conf-cell"><b>100%</b><div class="cbar" role="img" aria-label="Confidence 100 percent"><span style="width:40%;background:#6366f1" title="CNAME: +40%"></span><span style="width:35%;background:#0ea5e9" title="TLS cert: +35%"></span><span style="width:15%;background:#14b8a6" title="IP range: +15%"></span><span style="width:10%;background:#f59e0b" title="HTTP: +10%"></span></div></div></td>
+        <td><span class="badge risk-low">Low</span></td>
+        <td class="t-flags"><span class="muted">—</span></td>
+      </tr><tr data-target="https://app.example.org" data-verdict="5" data-vkey="detected"
+          data-conf="90" data-risk="1" data-group="ok" data-hint="no"
+          data-search="https://app.example.org aws elastic load balancer (amazon) waf detected low no_edge_footprint app-lb-1234.us-east-1.elb.example 198.51.100.90 as64501 example-cloud cloud — ambiguous c=us, o=amazon, cn=amazon rsa 2048 m03  " data-href="#t-5">
+        <td class="t-target"><a href="#t-5">https://app.example.org</a><div class="t-asn"><span class="asn-cloud">AS64501 EXAMPLE-CLOUD</span></div></td>
+        <td><span class="badge v-detected">WAF detected</span></td>
+        <td class="t-wafs">AWS Elastic Load Balancer (Amazon)</td>
+        <td class="t-conf"><div class="conf-cell"><b>90%</b><div class="cbar" role="img" aria-label="Confidence 90 percent"><span style="width:10%;background:#f59e0b" title="HTTP: +10%"></span><span style="width:80%;background:#e11d48" title="Blocking observed: +80%"></span></div></div></td>
+        <td><span class="badge risk-low">Low</span></td>
+        <td class="t-flags"><span class="muted">—</span></td>
+      </tr><tr data-target="https://portal.example.org:8443" data-verdict="5" data-vkey="detected"
+          data-conf="90" data-risk="1" data-group="ok" data-hint="no"
+          data-search="https://portal.example.org:8443 big-ip appsec manager (f5 networks) waf detected low no_edge_footprint 203.0.113.40 c=us, o=digicert inc, cn=digicert global g2 tls rsa sha256 2020 ca1  " data-href="#t-6">
+        <td class="t-target"><a href="#t-6">https://portal.example.org:8443</a></td>
+        <td><span class="badge v-detected">WAF detected</span></td>
+        <td class="t-wafs">BIG-IP AppSec Manager (F5 Networks)</td>
+        <td class="t-conf"><div class="conf-cell"><b>90%</b><div class="cbar" role="img" aria-label="Confidence 90 percent"><span style="width:16.7%;background:#f59e0b" title="HTTP: +16.7%"></span><span style="width:73.3%;background:#e11d48" title="Blocking observed: +73.3%"></span></div></div></td>
+        <td><span class="badge risk-low">Low</span></td>
+        <td class="t-flags"><span class="muted">—</span></td>
+      </tr><tr data-target="https://intranet.example.com" data-verdict="4" data-vkey="generic"
+          data-conf="75" data-risk="1" data-group="ok" data-hint="no"
+          data-search="https://intranet.example.com  generic waf/ips low 198.51.100.7 as64503 example-corp-net not a cdn/waf network c=us, o=example corp, cn=example corp issuing ca  " data-href="#t-8">
+        <td class="t-target"><a href="#t-8">https://intranet.example.com</a><div class="t-asn"><span class="asn-other">AS64503 EXAMPLE-CORP-NET</span></div></td>
+        <td><span class="badge v-generic">Generic WAF/IPS</span></td>
+        <td class="t-wafs"><span class="muted">—</span></td>
+        <td class="t-conf"><div class="conf-cell"><b>75%</b><div class="cbar" role="img" aria-label="Confidence 75 percent"><span style="width:8.3%;background:#f59e0b" title="HTTP: +8.3%"></span><span style="width:66.7%;background:#e11d48" title="Blocking observed: +66.7%"></span></div></div></td>
+        <td><span class="badge risk-low">Low</span></td>
+        <td class="t-flags"><span class="muted">—</span></td>
+      </tr><tr data-target="https://cdn.example.net" data-verdict="5" data-vkey="detected"
+          data-conf="65" data-risk="1" data-group="ok" data-hint="no"
+          data-search="https://cdn.example.net cloudfront (amazon) waf detected low consistent_waf_deployment d1a2b3c4e5f6.cloudfront.net 13.224.10.15 aws cloudfront aws cloudfront as16509 amazon-02 cloud — ambiguous c=us, o=amazon, cn=amazon rsa 2048 m02  " data-href="#t-4">
+        <td class="t-target"><a href="#t-4">https://cdn.example.net</a><div class="t-asn"><span class="asn-cloud">AS16509 AMAZON-02</span></div></td>
+        <td><span class="badge v-detected">WAF detected</span></td>
+        <td class="t-wafs">Cloudfront (Amazon)</td>
+        <td class="t-conf"><div class="conf-cell"><b>65%</b><div class="cbar" role="img" aria-label="Confidence 65 percent"><span style="width:40%;background:#6366f1" title="CNAME: +40%"></span><span style="width:15%;background:#14b8a6" title="IP range: +15%"></span><span style="width:10%;background:#f59e0b" title="HTTP: +10%"></span></div></div></td>
+        <td><span class="badge risk-low">Low</span></td>
+        <td class="t-flags"><span class="muted">—</span></td>
+      </tr><tr data-target="https://docs.example.net" data-verdict="3.5" data-vkey="edge"
+          data-conf="65" data-risk="1" data-group="ok" data-hint="no"
+          data-search="https://docs.example.net fastly (fastly cdn) cdn/edge identified low cdn_confirmed docs.example.net.global.prod.fastly.net 151.101.1.57 fastly fastly c=be, o=globalsign nv-sa, cn=globalsign atlas r3 dv tls ca 2024 q4  " data-href="#t-11">
+        <td class="t-target"><a href="#t-11">https://docs.example.net</a></td>
+        <td><span class="badge v-edge">CDN/edge identified</span></td>
+        <td class="t-wafs">Fastly (Fastly CDN)</td>
+        <td class="t-conf"><div class="conf-cell"><b>65%</b><div class="cbar" role="img" aria-label="Confidence 65 percent"><span style="width:40%;background:#6366f1" title="CNAME: +40%"></span><span style="width:15%;background:#14b8a6" title="IP range: +15%"></span><span style="width:10%;background:#f59e0b" title="HTTP: +10%"></span></div></div></td>
+        <td><span class="badge risk-low">Low</span></td>
+        <td class="t-flags"><span class="muted">—</span></td>
+      </tr><tr data-target="https://static.example.net" data-verdict="2" data-vkey="none"
+          data-conf="55" data-risk="1" data-group="ok" data-hint="no"
+          data-search="https://static.example.net  no waf found low hidden_cdn static.example.net.global.prod.fastly.net 151.101.65.57 fastly fastly c=be, o=globalsign nv-sa, cn=globalsign atlas r3 dv tls ca 2024 q4  " data-href="#t-10">
+        <td class="t-target"><a href="#t-10">https://static.example.net</a></td>
+        <td><span class="badge v-none">No WAF found</span></td>
+        <td class="t-wafs"><span class="muted">—</span></td>
+        <td class="t-conf"><div class="conf-cell"><b>55%</b><div class="cbar" role="img" aria-label="Confidence 55 percent"><span style="width:40%;background:#6366f1" title="CNAME: +40%"></span><span style="width:15%;background:#14b8a6" title="IP range: +15%"></span></div></div></td>
+        <td><span class="badge risk-low">Low</span></td>
+        <td class="t-flags"><span class="muted">—</span></td>
+      </tr><tr data-target="https://search.example.com" data-verdict="3" data-vkey="inconclusive"
+          data-conf="4" data-risk="1" data-group="ok" data-hint="no"
+          data-search="https://search.example.com  inconclusive low 192.0.2.80 c=us, o=let&#39;s encrypt, cn=r10  " data-href="#t-9">
+        <td class="t-target"><a href="#t-9">https://search.example.com</a></td>
+        <td><span class="badge v-inconclusive">Inconclusive</span></td>
+        <td class="t-wafs"><span class="muted">—</span></td>
+        <td class="t-conf"><div class="conf-cell"><b>4%</b><div class="cbar" role="img" aria-label="Confidence 4 percent"><span style="width:4.2%;background:#f59e0b" title="HTTP: +4.2%"></span></div></div></td>
+        <td><span class="badge risk-low">Low</span></td>
+        <td class="t-flags"><span class="muted">—</span></td>
+      </tr><tr data-target="https://old.example.com" data-verdict="1" data-vkey="failed"
+          data-conf="-1" data-risk="-1" data-group="failed" data-hint="no"
+          data-search="https://old.example.com  scan failed    could not reach target (fetch failed — enotfound: getaddrinfo enotfound old.example.com)" data-href="#t-12">
+        <td class="t-target"><a href="#t-12">https://old.example.com</a></td>
+        <td><span class="badge v-failed">Scan failed</span></td>
+        <td class="t-wafs"><span class="err">Could not reach target (fetch failed — ENOTFOUND: getaddrinfo ENOTFOUND old.example.com)</span></td>
+        <td class="t-conf"><span class="muted">—</span></td>
+        <td><span class="muted">—</span></td>
+        <td class="t-flags"><span class="muted">—</span></td>
+      </tr></tbody>
+      </table>
+    </div>
+    <p class="muted table-count" id="count" aria-live="polite">Showing 12 of 12</p>
+    <div class="cbar-legend">Confidence comes from: <span><i style="background:#6366f1"></i>CNAME</span><span><i style="background:#0ea5e9"></i>TLS cert</span><span><i style="background:#14b8a6"></i>IP range</span><span><i style="background:#f59e0b"></i>HTTP</span><span><i style="background:#e11d48"></i>Blocking observed</span></div>
+  </section>
+  <section>
+    <div class="details-head">
+      <h2>Target details</h2>
+      <div>
+        <button type="button" class="btn" id="expand-all">Expand all</button>
+        <button type="button" class="btn" id="collapse-all">Collapse all</button>
+      </div>
+    </div>
+    <details class="detail risk-edge-high" id="t-2" open>
+    <summary>
+      <span class="d-target">https://api.example.com</span>
+      <span class="badge v-detected">WAF detected</span> <span class="badge risk-high">High</span>
+      <span class="d-conf">17%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 17%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 17 percent"><span style="width:16.7%;background:#f59e0b" title="HTTP: +16.7%"></span></div>
+          <p class="why">17% — evidence from HTTP.</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-not_applicable">not applicable</span>
+          <span class="ev-detail">host has no CNAME (apex or plain A record)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">issuer is not a CDN/WAF provider</span>
+          <span class="ev-pts"></span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">owned by AS64500 EXAMPLE-HOSTING-AS (US)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">signature: Incapsula (Imperva Inc.)</span>
+          <span class="ev-pts">+16.7%</span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">no probe was blocked</span>
+          <span class="ev-pts"></span></li></ul>
+    
+          <h4>Findings</h4>
+          <ul class="findings"><li class="sev-border-high"><span class="badge sev-high">high</span> <code>POTENTIAL_ORIGIN_EXPOSURE</code><p>HTTP layer identified Incapsula (Imperva Inc.), but no matching CDN/edge signal was found in DNS (CNAME/IP/ASN) or the TLS certificate. The resolved IPs belong to AS64500 EXAMPLE-HOSTING-AS (US) — not a dedicated CDN/WAF edge network. If the site&#39;s traffic really reaches that network directly, the WAF may be bypassable. Not verified: wafsniffer does not connect to the origin.</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> Absence of evidence: the HTTP layer names a CDN-based WAF that the network layers could not see. Not verified.</p><p><strong>Could also be:</strong></p><ul><li>Gap in this tool&#39;s provider data (no published IP ranges, custom certificate, no CNAME on an apex domain).</li><li>A forwarded or copied response header from another service, or a stale signature.</li><li>An unusual layered setup (e.g. a different CDN in front, passing headers through).</li></ul><p><strong>What to check:</strong></p><ul><li>Run again with --asn or --asn-db to see who owns the IPs.</li><li>Compare the DNS answer with the CDN dashboard: is the record proxied through the CDN?</li><li>With permission, check whether the origin server answers requests that do not come through the CDN (firewall rules allowing only CDN addresses close this gap).</li></ul></details></li></ul>
+          <h4>Detection reasons</h4>
+          <ul class="reasons"><li><span class="r-cat">Incapsula (Imperva Inc.)</span> Matched tracking cookie signature matching &quot;^incap_ses.*?=&quot;</li></ul>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>Resolved IPs</dt><dd>198.51.100.24 <button type="button" class="copy" data-copy="198.51.100.24" title="Copy">copy</button></dd></div><div class="kv"><dt>Network (ASN)</dt><dd>AS64500 EXAMPLE-HOSTING-AS (US) <span class="badge asn-other">not a CDN/WAF network</span></dd></div><div class="kv"><dt>Edge evidence</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>TLS certificate</dt><dd>C=US, O=Let&#39;s Encrypt, CN=R11</dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">3fd3fd0003fd3fd21c3fd3fd3fd3fd2b66a312d81ed1efa0f55830f7490cb2</code> <button type="button" class="copy" data-copy="3fd3fd0003fd3fd21c3fd3fd3fd3fd2b66a312d81ed1efa0f55830f7490cb2" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      
+    </div>
+  </details><details class="detail risk-edge-medium" id="t-3">
+    <summary>
+      <span class="d-target">https://origin.example.org</span>
+      <span class="badge v-detected">WAF detected</span> <span class="badge risk-medium">Medium</span>
+      <span class="d-conf">17%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 17%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 17 percent"><span style="width:16.7%;background:#f59e0b" title="HTTP: +16.7%"></span></div>
+          <p class="why">17% — evidence from HTTP.</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-not_applicable">not applicable</span>
+          <span class="ev-detail">host has no CNAME (apex or plain A record)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">Cloudflare Origin CA certificate: an origin server&#39;s own certificate, never shown by the CDN edge — not counted as edge evidence</span>
+          <span class="ev-pts"></span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">not in a known CDN/WAF range (network owner not checked — --asn/--asn-db)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">signature: Cloudflare (Cloudflare Inc.)</span>
+          <span class="ev-pts">+16.7%</span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">no probe was blocked</span>
+          <span class="ev-pts"></span></li></ul>
+    <ul class="limits"><li>Network ownership (ASN) was not checked; enable --asn or --asn-db.</li></ul>
+          <h4>Findings</h4>
+          <ul class="findings"><li class="sev-border-medium"><span class="badge sev-medium">medium</span> <code>POTENTIAL_ORIGIN_EXPOSURE</code><p>HTTP layer identified Cloudflare (Cloudflare Inc.), but no matching CDN/edge signal was found in DNS (CNAME/IP) or the TLS certificate. This can mean the site is reachable without passing through the WAF, but it can also be a gap in this tool&#39;s provider data. Not verified: wafsniffer does not connect to the origin.</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> Absence of evidence: the HTTP layer names a CDN-based WAF that the network layers could not see. Not verified.</p><p><strong>Could also be:</strong></p><ul><li>Gap in this tool&#39;s provider data (no published IP ranges, custom certificate, no CNAME on an apex domain).</li><li>A forwarded or copied response header from another service, or a stale signature.</li><li>An unusual layered setup (e.g. a different CDN in front, passing headers through).</li></ul><p><strong>What to check:</strong></p><ul><li>Run again with --asn or --asn-db to see who owns the IPs.</li><li>Compare the DNS answer with the CDN dashboard: is the record proxied through the CDN?</li><li>With permission, check whether the origin server answers requests that do not come through the CDN (firewall rules allowing only CDN addresses close this gap).</li></ul></details></li><li class="sev-border-medium"><span class="badge sev-medium">medium</span> <code>ORIGIN_CERTIFICATE_SERVED</code><p>The server presented a Cloudflare Origin CA certificate. Cloudflare&#39;s edge never shows this certificate to visitors, so this connection reached the origin server directly — while the HTTP layer identified Cloudflare (Cloudflare Inc.). If the site is meant to be behind Cloudflare, its origin may be reachable around the WAF.</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> Direct observation: the TLS certificate presented is one that a CDN only issues for origin servers.</p><p><strong>Could also be:</strong></p><ul><li>The DNS record is intentionally not proxied (e.g. &quot;DNS only&quot; in Cloudflare) for this host.</li><li>A test or staging host that is not meant to be behind the CDN.</li></ul><p><strong>What to check:</strong></p><ul><li>Check in the CDN dashboard whether this host should be proxied.</li><li>Restrict the origin firewall to the CDN&#39;s published address ranges.</li></ul></details></li></ul>
+          <h4>Detection reasons</h4>
+          <ul class="reasons"><li><span class="r-cat">Cloudflare (Cloudflare Inc.)</span> Matched header &quot;server&quot; (value: &quot;cloudflare&quot;)</li></ul>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>Resolved IPs</dt><dd>203.0.113.60 <button type="button" class="copy" data-copy="203.0.113.60" title="Copy">copy</button></dd></div><div class="kv"><dt>Edge evidence</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>TLS certificate</dt><dd>O=CloudFlare, Inc., OU=CloudFlare Origin SSL Certificate Authority, CN=CloudFlare Origin SSL Certificate Authority <span class="muted">(origin-server certificate — not counted)</span></dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">29d29d00029d29d00042d43d00041d5de67cc9954cc85372523050f20b5007</code> <button type="button" class="copy" data-copy="29d29d00029d29d00042d43d00041d5de67cc9954cc85372523050f20b5007" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      
+    </div>
+  </details><details class="detail risk-edge-medium" id="t-7">
+    <summary>
+      <span class="d-target">https://legacy.example.com</span>
+      <span class="badge v-detected">WAF detected</span> <span class="badge risk-medium">Medium</span>
+      <span class="d-conf">65%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 65%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 65 percent"><span style="width:40%;background:#6366f1" title="CNAME: +40%"></span><span style="width:15%;background:#14b8a6" title="IP range: +15%"></span><span style="width:10%;background:#f59e0b" title="HTTP: +10%"></span></div>
+          <p class="why">65% — evidence from CNAME, IP range / network, HTTP.</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">points to Fastly</span>
+          <span class="ev-pts">+40%</span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">issuer is not a CDN/WAF provider</span>
+          <span class="ev-pts"></span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">IP range: Fastly</span>
+          <span class="ev-pts">+15%</span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">signature: Cloudflare (Cloudflare Inc.)</span>
+          <span class="ev-pts">+10%</span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">no probe was blocked</span>
+          <span class="ev-pts"></span></li></ul>
+    <ul class="limits"><li>Network ownership (ASN) was not checked; enable --asn or --asn-db.</li><li>Mail/SPF origin hints never change this score.</li></ul>
+          <h4>Findings</h4>
+          <ul class="findings"><li class="sev-border-medium"><span class="badge sev-medium">medium</span> <code>VENDOR_MISMATCH</code><p>HTTP layer identified Cloudflare (Cloudflare Inc.), but transport-layer evidence points to a different provider (Fastly). Possible layered setup (one service in front of another), a shared/forwarded header, or a stale signature — worth a manual check.</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> HTTP and network layers each name a vendor, but different ones.</p><p><strong>Could also be:</strong></p><ul><li>Two services stacked (one CDN in front of another).</li><li>A forwarded header from an upstream service.</li><li>A stale signature.</li></ul><p><strong>What to check:</strong></p><ul><li>Look at the full response headers (-v) and the CNAME chain to see which service answers first.</li></ul></details></li><li class="sev-border-medium"><span class="badge sev-medium">medium</span> <code>POTENTIAL_ORIGIN_INFRASTRUCTURE</code><p>MODERATE origin hint: mail/SPF records point to 1 host outside the CDN and outside known email services — strongest: 203.0.113.25 (MX mail.example.com (priority 10); SPF mx:mail.example.com in example.com, AS64502 EXAMPLE-VPS-HOSTING (US)). Possible origin infrastructure; NOT confirmed — verify manually before treating it as exposed.</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> Mail (MX/SPF) records point to hosts outside the CDN and outside known mail services.</p><p><strong>Could also be:</strong></p><ul><li>A separate mail server unrelated to the website.</li><li>A mail service this tool does not recognise.</li></ul><p><strong>What to check:</strong></p><ul><li>With permission, check whether the candidate host serves the website.</li></ul></details></li></ul>
+          <h4>Detection reasons</h4>
+          <ul class="reasons"><li><span class="r-cat">Cloudflare (Cloudflare Inc.)</span> Matched header &quot;cf-ray&quot; (value: &quot;7f00aa11bb22cc33-AMS&quot;)</li></ul>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd>legacy.example.com.global.prod.fastly.net</dd></div><div class="kv"><dt>Resolved IPs</dt><dd>151.101.1.57 <button type="button" class="copy" data-copy="151.101.1.57" title="Copy">copy</button></dd></div><div class="kv"><dt>Edge evidence</dt><dd>CNAME: Fastly<br>IP range: Fastly</dd></div><div class="kv"><dt>TLS certificate</dt><dd>C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R3 DV TLS CA 2024 Q4</dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">29d29d15d29d29d21c29d29d29d29dfb2c4d7c4bed3f5fd5e6b4a1ed0bce2d</code> <button type="button" class="copy" data-copy="29d29d15d29d29d21c29d29d29d29dfb2c4d7c4bed3f5fd5e6b4a1ed0bce2d" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      <div class="infra">
+    <h4>Infrastructure &amp; origin hints <span class="muted">(mail domain example.com)</span></h4>
+    <div class="infra-grid">
+      <div>
+        <h5>MX — found</h5>
+        <table class="mini"><thead><tr><th>Host</th><th>Pri</th><th>Addresses</th><th></th></tr></thead><tbody><tr><td class="mono">mail.example.com</td><td>10</td><td class="mono">203.0.113.25</td><td></td></tr></tbody></table>
+        <h5>SPF — found</h5>
+        <code class="spf">v=spf1 mx include:_spf.google.com -all</code>
+        <p class="muted">1 authorized network(s) · 1 DNS lookup(s) · default -all</p>
+               <div class="ports"><span class="port" title="mx:mail.example.com in example.com">203.0.113.25</span></div>
+        <p>Third-party mail: <span class="badge tp">Google Workspace</span></p>
+        
+      </div>
+      <div><div class="hint-head">Origin hint: <span class="badge hint-moderate">Moderate</span>
+        <span class="muted">Confirmed origin exposure: <b>No</b></span></div>
+      <ul class="cands"><li><span class="badge hint-moderate">moderate</span> <code>203.0.113.25</code> <button type="button" class="copy" data-copy="203.0.113.25" title="Copy">copy</button>
+                  <div class="muted">via MX mail.example.com (priority 10); SPF mx:mail.example.com in example.com · AS64502 EXAMPLE-VPS-HOSTING (US)</div>
+                  <div class="reasons-inline">not a CDN/WAF edge and not a known email service · named under the site&#39;s own domain (mail.example.com) · owned by AS64502 EXAMPLE-VPS-HOSTING (US), a hosting/ISP network</div></li></ul>
+      
+      <ul class="limits"><li>Hints only: confirming an origin would require requesting the website directly from the candidate IP, which wafsniffer does not do. Mail servers often run on infrastructure unrelated to the website.</li><li>Mail evidence alone is capped at moderate: &quot;high&quot; would need evidence from outside mail records, which wafsniffer does not collect.</li></ul></div>
+    </div>
+  </div>
+    </div>
+  </details><details class="detail risk-edge-low" id="t-1">
+    <summary>
+      <span class="d-target">https://shop.example.com</span>
+      <span class="badge v-detected">WAF detected</span> <span class="badge risk-low">Low</span>
+      <span class="d-conf">100%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 100%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 100 percent"><span style="width:40%;background:#6366f1" title="CNAME: +40%"></span><span style="width:35%;background:#0ea5e9" title="TLS cert: +35%"></span><span style="width:15%;background:#14b8a6" title="IP range: +15%"></span><span style="width:10%;background:#f59e0b" title="HTTP: +10%"></span></div>
+          <p class="why">100% — evidence from CNAME, TLS certificate, IP range / network, HTTP.</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">points to Cloudflare</span>
+          <span class="ev-pts">+40%</span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">issued by Cloudflare</span>
+          <span class="ev-pts">+35%</span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">IP range: Cloudflare, ASN: Cloudflare</span>
+          <span class="ev-pts">+15%</span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">signature: Cloudflare (Cloudflare Inc.)</span>
+          <span class="ev-pts">+10%</span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">no probe was blocked</span>
+          <span class="ev-pts"></span></li></ul>
+    
+          <h4>Findings</h4>
+          <ul class="findings"><li class="sev-border-ok"><span class="badge sev-ok">ok</span> <code>CONSISTENT_WAF_DEPLOYMENT</code><p>HTTP-layer WAF detection (Cloudflare (Cloudflare Inc.)) is corroborated by transport-layer evidence for the same vendor (Cloudflare) — consistent, expected WAF deployment.</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> Two independent layers (HTTP and DNS/TLS/IP) name the same vendor.</p><p><strong>Could also be:</strong></p><ul><li>The WAF service may be on, but in a monitoring-only mode that does not block.</li></ul><p><strong>What to check:</strong></p><ul><li>If blocking matters, check that at least one probe was actually blocked (run with -a -v — only on a site you are allowed to test).</li></ul></details></li></ul>
+          <h4>Detection reasons</h4>
+          <ul class="reasons"><li><span class="r-cat">Cloudflare (Cloudflare Inc.)</span> Matched header &quot;cf-ray&quot; (value: &quot;8a1b2c3d4e5f6789-FRA&quot;)</li></ul>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd>shop.example.com.cdn.cloudflare.net</dd></div><div class="kv"><dt>Resolved IPs</dt><dd>104.16.123.96 <button type="button" class="copy" data-copy="104.16.123.96" title="Copy">copy</button></dd></div><div class="kv"><dt>Network (ASN)</dt><dd>AS13335 CLOUDFLARENET (US) <span class="badge asn-edge">CDN/WAF edge</span></dd></div><div class="kv"><dt>Edge evidence</dt><dd>CNAME: Cloudflare<br>IP range: Cloudflare<br>ASN: Cloudflare<br>TLS cert: Cloudflare</dd></div><div class="kv"><dt>TLS certificate</dt><dd>C=US, O=Cloudflare, Inc., CN=Cloudflare Inc ECC CA-3</dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">27d3ed3ed0003ed1dc42d43d00041d6183ff1bfae51ebd88d70384363d525c</code> <button type="button" class="copy" data-copy="27d3ed3ed0003ed1dc42d43d00041d6183ff1bfae51ebd88d70384363d525c" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      
+    </div>
+  </details><details class="detail risk-edge-low" id="t-4">
+    <summary>
+      <span class="d-target">https://cdn.example.net</span>
+      <span class="badge v-detected">WAF detected</span> <span class="badge risk-low">Low</span>
+      <span class="d-conf">65%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 65%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 65 percent"><span style="width:40%;background:#6366f1" title="CNAME: +40%"></span><span style="width:15%;background:#14b8a6" title="IP range: +15%"></span><span style="width:10%;background:#f59e0b" title="HTTP: +10%"></span></div>
+          <p class="why">65% — evidence from CNAME, IP range / network, HTTP.</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">points to AWS CloudFront</span>
+          <span class="ev-pts">+40%</span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">issuer (AWS (ACM)) also issues to non-CDN sites, so it proves no CDN edge — not counted</span>
+          <span class="ev-pts"></span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">IP range: AWS CloudFront</span>
+          <span class="ev-pts">+15%</span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">signature: Cloudfront (Amazon)</span>
+          <span class="ev-pts">+10%</span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">no probe was blocked</span>
+          <span class="ev-pts"></span></li></ul>
+    
+          <h4>Findings</h4>
+          <ul class="findings"><li class="sev-border-ok"><span class="badge sev-ok">ok</span> <code>CONSISTENT_WAF_DEPLOYMENT</code><p>HTTP-layer WAF detection (Cloudfront (Amazon)) is corroborated by transport-layer evidence for the same vendor (AWS CloudFront) — consistent, expected WAF deployment.</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> Two independent layers (HTTP and DNS/TLS/IP) name the same vendor.</p><p><strong>Could also be:</strong></p><ul><li>The WAF service may be on, but in a monitoring-only mode that does not block.</li></ul><p><strong>What to check:</strong></p><ul><li>If blocking matters, check that at least one probe was actually blocked (run with -a -v — only on a site you are allowed to test).</li></ul></details></li></ul>
+          <h4>Detection reasons</h4>
+          <ul class="reasons"><li><span class="r-cat">Cloudfront (Amazon)</span> Matched header &quot;x-amz-cf-id&quot; (value: &quot;Zx9…&quot;)</li></ul>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd>d1a2b3c4e5f6.cloudfront.net</dd></div><div class="kv"><dt>Resolved IPs</dt><dd>13.224.10.15 <button type="button" class="copy" data-copy="13.224.10.15" title="Copy">copy</button></dd></div><div class="kv"><dt>Network (ASN)</dt><dd>AS16509 AMAZON-02 (US) <span class="badge asn-cloud">cloud — ambiguous</span></dd></div><div class="kv"><dt>Edge evidence</dt><dd>CNAME: AWS CloudFront<br>IP range: AWS CloudFront</dd></div><div class="kv"><dt>TLS certificate</dt><dd>C=US, O=Amazon, CN=Amazon RSA 2048 M02 <span class="muted">(issuer proves no CDN edge — not counted)</span></dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">27d40d40d29d40d1dc42d43d00041d4689ee210389f4f6b4b5b1b93f92252d</code> <button type="button" class="copy" data-copy="27d40d40d29d40d1dc42d43d00041d4689ee210389f4f6b4b5b1b93f92252d" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      
+    </div>
+  </details><details class="detail risk-edge-low" id="t-5">
+    <summary>
+      <span class="d-target">https://app.example.org</span>
+      <span class="badge v-detected">WAF detected</span> <span class="badge risk-low">Low</span>
+      <span class="d-conf">90%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 90%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 90 percent"><span style="width:10%;background:#f59e0b" title="HTTP: +10%"></span><span style="width:80%;background:#e11d48" title="Blocking observed: +80%"></span></div>
+          <p class="why">90% — evidence from HTTP, Blocking observed.</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">CNAME app-lb-1234.us-east-1.elb.example is not a known CDN/WAF</span>
+          <span class="ev-pts"></span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">issuer (AWS (ACM)) also issues to non-CDN sites, so it proves no CDN edge — not counted</span>
+          <span class="ev-pts"></span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">owned by AS64501 EXAMPLE-CLOUD (US)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">signature: AWS Elastic Load Balancer (Amazon)</span>
+          <span class="ev-pts">+10%</span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">block page of AWS Elastic Load Balancer (Amazon) seen on a probe response</span>
+          <span class="ev-pts">+80%</span></li></ul>
+    
+          <h4>Findings</h4>
+          <ul class="findings"><li class="sev-border-info"><span class="badge sev-info">info</span> <code>NO_EDGE_FOOTPRINT</code><p>HTTP layer identified AWS Elastic Load Balancer (Amazon). No edge/CDN signal was found, which is expected for an on-premise appliance or plugin (or a cloud WAF whose footprint isn&#39;t in this tool&#39;s dataset) — not evidence of a bypass on its own.</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> A WAF with no edge footprint was named; no CDN was seen.</p><p><strong>Could also be:</strong></p><ul><li>An on-server WAF, appliance or plugin (normal).</li><li>A cloud WAF whose footprint is not in this tool&#39;s data.</li></ul><p><strong>What to check:</strong></p><ul><li>Nothing required. If a cloud WAF is expected, run with --asn to check the network owner.</li></ul></details></li></ul>
+          <h4>Detection reasons</h4>
+          <ul class="reasons"><li><span class="r-cat">AWS Elastic Load Balancer (Amazon)</span> [Active Probe: SQLi-like (query string)]</li><li><span class="r-cat">AWS Elastic Load Balancer (Amazon)</span> Matched header &quot;X-Blocked-By-WAF&quot; (value: &quot;Blocked_by_custom_response_for_AWSManagedRules&quot;)</li></ul>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd>app-lb-1234.us-east-1.elb.example</dd></div><div class="kv"><dt>Resolved IPs</dt><dd>198.51.100.90 <button type="button" class="copy" data-copy="198.51.100.90" title="Copy">copy</button></dd></div><div class="kv"><dt>Network (ASN)</dt><dd>AS64501 EXAMPLE-CLOUD (US) <span class="badge asn-cloud">cloud — ambiguous</span></dd></div><div class="kv"><dt>Edge evidence</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>TLS certificate</dt><dd>C=US, O=Amazon, CN=Amazon RSA 2048 M03 <span class="muted">(issuer proves no CDN edge — not counted)</span></dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">2ad2ad16d2ad2ad00042d42d00042ddb04deffa1705e2edc44cae1ed24a4da</code> <button type="button" class="copy" data-copy="2ad2ad16d2ad2ad00042d42d00042ddb04deffa1705e2edc44cae1ed24a4da" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      
+    </div>
+  </details><details class="detail risk-edge-low" id="t-6">
+    <summary>
+      <span class="d-target">https://portal.example.org:8443</span>
+      <span class="badge v-detected">WAF detected</span> <span class="badge risk-low">Low</span>
+      <span class="d-conf">90%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 90%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 90 percent"><span style="width:16.7%;background:#f59e0b" title="HTTP: +16.7%"></span><span style="width:73.3%;background:#e11d48" title="Blocking observed: +73.3%"></span></div>
+          <p class="why">90% — evidence from HTTP, Blocking observed.</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-not_applicable">not applicable</span>
+          <span class="ev-detail">host has no CNAME (apex or plain A record)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">issuer is not a CDN/WAF provider</span>
+          <span class="ev-pts"></span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">not in a known CDN/WAF range (network owner not checked — --asn/--asn-db)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">signature: BIG-IP AppSec Manager (F5 Networks)</span>
+          <span class="ev-pts">+16.7%</span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">block page of BIG-IP AppSec Manager (F5 Networks) seen on a probe response</span>
+          <span class="ev-pts">+73.3%</span></li></ul>
+    <ul class="limits"><li>Network ownership (ASN) was not checked; enable --asn or --asn-db.</li></ul>
+          <h4>Findings</h4>
+          <ul class="findings"><li class="sev-border-info"><span class="badge sev-info">info</span> <code>NO_EDGE_FOOTPRINT</code><p>HTTP layer identified BIG-IP AppSec Manager (F5 Networks). No edge/CDN signal was found, which is expected for an on-premise appliance or plugin (or a cloud WAF whose footprint isn&#39;t in this tool&#39;s dataset) — not evidence of a bypass on its own.</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> A WAF with no edge footprint was named; no CDN was seen.</p><p><strong>Could also be:</strong></p><ul><li>An on-server WAF, appliance or plugin (normal).</li><li>A cloud WAF whose footprint is not in this tool&#39;s data.</li></ul><p><strong>What to check:</strong></p><ul><li>Nothing required. If a cloud WAF is expected, run with --asn to check the network owner.</li></ul></details></li></ul>
+          <h4>Detection reasons</h4>
+          <ul class="reasons"><li><span class="r-cat">BIG-IP AppSec Manager (F5 Networks)</span> [Active Probe: XSS-like (query string)]</li><li><span class="r-cat">BIG-IP AppSec Manager (F5 Networks)</span> Matched body signature pattern &quot;the requested url was rejected&quot;</li></ul>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>Resolved IPs</dt><dd>203.0.113.40 <button type="button" class="copy" data-copy="203.0.113.40" title="Copy">copy</button></dd></div><div class="kv"><dt>Edge evidence</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>TLS certificate (port 8443)</dt><dd>C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1</dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">07d14d16d21d21d07c42d41d00041d24a458a375eef0c576d23a7bab9a9fb1</code> <button type="button" class="copy" data-copy="07d14d16d21d21d07c42d41d00041d24a458a375eef0c576d23a7bab9a9fb1" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      
+    </div>
+  </details><details class="detail risk-edge-low" id="t-8">
+    <summary>
+      <span class="d-target">https://intranet.example.com</span>
+      <span class="badge v-generic">Generic WAF/IPS</span> <span class="badge risk-low">Low</span>
+      <span class="d-conf">75%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 75%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 75 percent"><span style="width:8.3%;background:#f59e0b" title="HTTP: +8.3%"></span><span style="width:66.7%;background:#e11d48" title="Blocking observed: +66.7%"></span></div>
+          <p class="why">75% — attack probes were blocked, so something filters traffic; no CDN/WAF edge was seen (likely an on-server or hosting-provider WAF).</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-not_applicable">not applicable</span>
+          <span class="ev-detail">host has no CNAME (apex or plain A record)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">issuer is not a CDN/WAF provider</span>
+          <span class="ev-pts"></span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">owned by AS64503 EXAMPLE-CORP-NET (US)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-partial">partial</span>
+          <span class="ev-detail">probes were blocked, but no vendor signature matched</span>
+          <span class="ev-pts">+8.3%</span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">4 different attack probes blocked (403) while normal requests passed</span>
+          <span class="ev-pts">+66.7%</span></li></ul>
+    
+          <h4>Findings</h4>
+          <p class="muted">No cross-layer findings.</p>
+          <h4>Detection reasons</h4>
+          <ul class="reasons"><li><span class="r-cat">Generic WAF</span> 4 probes got block status codes that a clean request of the same kind did not: SQLi-like (query string) → 403, XSS-like (query string) → 403, SQLi-like (User-Agent) → 403, SQLi-like (Cookie) → 403</li></ul>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>Resolved IPs</dt><dd>198.51.100.7 <button type="button" class="copy" data-copy="198.51.100.7" title="Copy">copy</button></dd></div><div class="kv"><dt>Network (ASN)</dt><dd>AS64503 EXAMPLE-CORP-NET (US) <span class="badge asn-other">not a CDN/WAF network</span></dd></div><div class="kv"><dt>Edge evidence</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>TLS certificate</dt><dd>C=US, O=Example Corp, CN=Example Corp Issuing CA</dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">2ad2ad0002ad2ad00042d42d000000ad9bf51cc3f5a1e29eecb81d0c7b06eb</code> <button type="button" class="copy" data-copy="2ad2ad0002ad2ad00042d42d000000ad9bf51cc3f5a1e29eecb81d0c7b06eb" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      
+    </div>
+  </details><details class="detail risk-edge-low" id="t-9">
+    <summary>
+      <span class="d-target">https://search.example.com</span>
+      <span class="badge v-inconclusive">Inconclusive</span> <span class="badge risk-low">Low</span>
+      <span class="d-conf">4%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 4%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 4 percent"><span style="width:4.2%;background:#f59e0b" title="HTTP: +4.2%"></span></div>
+          <p class="why">4% — only weak HTTP evidence; no layer named a CDN/WAF.</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-not_applicable">not applicable</span>
+          <span class="ev-detail">host has no CNAME (apex or plain A record)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">issuer is not a CDN/WAF provider</span>
+          <span class="ev-pts"></span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">not in a known CDN/WAF range (network owner not checked — --asn/--asn-db)</span>
+          <span class="ev-pts"></span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-partial">partial</span>
+          <span class="ev-detail">inconclusive: response changes or a single blocked probe</span>
+          <span class="ev-pts">+4.2%</span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">no probe was blocked</span>
+          <span class="ev-pts"></span></li></ul>
+    <ul class="limits"><li>Network ownership (ASN) was not checked; enable --asn or --asn-db.</li></ul>
+          <h4>Findings</h4>
+          <p class="muted">No cross-layer findings.</p>
+          <h4>Detection reasons</h4>
+          <ul class="reasons"><li><span class="r-cat">Inconclusive</span> Probe &quot;XSS-like (query string)&quot; changed the response compared with a clean request of the same kind</li></ul>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>Resolved IPs</dt><dd>192.0.2.80 <button type="button" class="copy" data-copy="192.0.2.80" title="Copy">copy</button></dd></div><div class="kv"><dt>Edge evidence</dt><dd><span class="muted">none</span></dd></div><div class="kv"><dt>TLS certificate</dt><dd>C=US, O=Let&#39;s Encrypt, CN=R10</dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">2ad2ad16d2ad2ad22c42d42d00042d58c7162162b6a603d3d90a2b76865b53</code> <button type="button" class="copy" data-copy="2ad2ad16d2ad2ad22c42d42d00042d58c7162162b6a603d3d90a2b76865b53" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      
+    </div>
+  </details><details class="detail risk-edge-low" id="t-10">
+    <summary>
+      <span class="d-target">https://static.example.net</span>
+      <span class="badge v-none">No WAF found</span> <span class="badge risk-low">Low</span>
+      <span class="d-conf">55%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 55%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 55 percent"><span style="width:40%;background:#6366f1" title="CNAME: +40%"></span><span style="width:15%;background:#14b8a6" title="IP range: +15%"></span></div>
+          <p class="why">55% — evidence from CNAME, IP range / network.</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">points to Fastly</span>
+          <span class="ev-pts">+40%</span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">issuer is not a CDN/WAF provider</span>
+          <span class="ev-pts"></span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">IP range: Fastly</span>
+          <span class="ev-pts">+15%</span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">no signature, no blocking</span>
+          <span class="ev-pts"></span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">no probe was blocked</span>
+          <span class="ev-pts"></span></li></ul>
+    <ul class="limits"><li>Network ownership (ASN) was not checked; enable --asn or --asn-db.</li></ul>
+          <h4>Findings</h4>
+          <ul class="findings"><li class="sev-border-info"><span class="badge sev-info">info</span> <code>HIDDEN_CDN</code><p>Transport layer indicates Fastly infrastructure, but no WAF signature matched at the HTTP layer. Likely a CDN/proxy without an active WAF ruleset, or a WAF not in the current signature set.</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> DNS/TLS/IP point to a CDN; no WAF signature matched over HTTP.</p><p><strong>Could also be:</strong></p><ul><li>The CDN is used for caching only, with no WAF rules enabled.</li><li>A WAF is active but not in the signature set, or only blocks real attacks.</li></ul><p><strong>What to check:</strong></p><ul><li>Check the CDN account (or ask its owner) whether WAF rules are enabled.</li><li>Re-run with -a -v and look for blocked probes (only on a site you are allowed to test).</li></ul></details></li></ul>
+          <h4>Detection reasons</h4>
+          <p class="muted">No signature matched and no blocking was observed.</p>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd>static.example.net.global.prod.fastly.net</dd></div><div class="kv"><dt>Resolved IPs</dt><dd>151.101.65.57 <button type="button" class="copy" data-copy="151.101.65.57" title="Copy">copy</button></dd></div><div class="kv"><dt>Edge evidence</dt><dd>CNAME: Fastly<br>IP range: Fastly</dd></div><div class="kv"><dt>TLS certificate</dt><dd>C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R3 DV TLS CA 2024 Q4</dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">29d29d15d29d29d21c29d29d29d29dfb2c4d7c4bed3f5fd5e6b4a1ed0bce2d</code> <button type="button" class="copy" data-copy="29d29d15d29d29d21c29d29d29d29dfb2c4d7c4bed3f5fd5e6b4a1ed0bce2d" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      
+    </div>
+  </details><details class="detail risk-edge-low" id="t-11">
+    <summary>
+      <span class="d-target">https://docs.example.net</span>
+      <span class="badge v-edge">CDN/edge identified</span> <span class="badge risk-low">Low</span>
+      <span class="d-conf">65%</span>
+    </summary>
+    <div class="d-body">
+      <div class="d-grid">
+        <div>
+          <h4>Confidence 65%</h4>
+          <div class="cbar" role="img" aria-label="Confidence 65 percent"><span style="width:40%;background:#6366f1" title="CNAME: +40%"></span><span style="width:15%;background:#14b8a6" title="IP range: +15%"></span><span style="width:10%;background:#f59e0b" title="HTTP: +10%"></span></div>
+          <p class="why">65% — evidence from CNAME, IP range / network, HTTP.</p>
+    <ul class="evidence"><li><i style="background:#6366f1"></i><span class="ev-label">CNAME</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">points to Fastly</span>
+          <span class="ev-pts">+40%</span></li><li><i style="background:#0ea5e9"></i><span class="ev-label">TLS certificate</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">issuer is not a CDN/WAF provider</span>
+          <span class="ev-pts"></span></li><li><i style="background:#14b8a6"></i><span class="ev-label">IP range / network</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">IP range: Fastly</span>
+          <span class="ev-pts">+15%</span></li><li><i style="background:#f59e0b"></i><span class="ev-label">HTTP</span>
+          <span class="state st-matched">matched</span>
+          <span class="ev-detail">signature: Fastly (Fastly CDN)</span>
+          <span class="ev-pts">+10%</span></li><li><i style="background:#e11d48"></i><span class="ev-label">Blocking observed</span>
+          <span class="state st-no_match">no match</span>
+          <span class="ev-detail">no probe was blocked</span>
+          <span class="ev-pts"></span></li></ul>
+    <ul class="limits"><li>Network ownership (ASN) was not checked; enable --asn or --asn-db.</li></ul>
+          <h4>Findings</h4>
+          <ul class="findings"><li class="sev-border-info"><span class="badge sev-info">info</span> <code>CDN_CONFIRMED</code><p>HTTP headers and the transport layer agree: Fastly (Fastly CDN) (Fastly) serves this site. No active WAF was identified (no blocking or block page seen).</p><details class="guidance"><summary>Other explanations &amp; what to check</summary><p><strong>Evidence:</strong> A CDN / hosting fingerprint in the HTTP headers matches what DNS, IP or certificate show.</p><p><strong>Could also be:</strong></p><ul><li>A WAF may still be active on that CDN but did not block these probes (monitoring mode, or rules for other attack types).</li></ul><p><strong>What to check:</strong></p><ul><li>If blocking matters, ask the site owner whether the CDN&#39;s WAF rules are on, or test with -a -v (only on a site you are allowed to test).</li></ul></details></li></ul>
+          <h4>Detection reasons</h4>
+          <ul class="reasons"><li><span class="r-cat">Fastly (Fastly CDN)</span> Matched header &quot;x-fastly-request-id&quot; (value: &quot;4f1c0e2a9b&quot;)</li></ul>
+        </div>
+        <div>
+          <h4>Network</h4>
+          <dl class="kvs"><div class="kv"><dt>CNAME chain</dt><dd>docs.example.net.global.prod.fastly.net</dd></div><div class="kv"><dt>Resolved IPs</dt><dd>151.101.1.57 <button type="button" class="copy" data-copy="151.101.1.57" title="Copy">copy</button></dd></div><div class="kv"><dt>Edge evidence</dt><dd>CNAME: Fastly<br>IP range: Fastly</dd></div><div class="kv"><dt>TLS certificate</dt><dd>C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R3 DV TLS CA 2024 Q4</dd></div><div class="kv"><dt>JARM</dt><dd><code class="hash">29d29d15d29d29d21c29d29d29d29dfb2c4d7c4bed3f5fd5e6b4a1ed0bce2d</code> <button type="button" class="copy" data-copy="29d29d15d29d29d21c29d29d29d29dfb2c4d7c4bed3f5fd5e6b4a1ed0bce2d" title="Copy">copy</button></dd></div></dl>
+          
+        </div>
+      </div>
+      
+    </div>
+  </details><details class="detail" id="t-12">
+      <summary><span class="d-target">https://old.example.com</span><span class="badge v-failed">Scan failed</span></summary>
+      <div class="d-body"><p class="err">Could not reach target (fetch failed — ENOTFOUND: getaddrinfo ENOTFOUND old.example.com)</p></div>
+    </details>
+  </section>
+
+  <footer>
+    Only scan systems you own or are explicitly authorized to test.<br>
+    Confidence measures how strongly the evidence points to a WAF/CDN; risk is a separate security-posture judgment.
+    <br>IP-range data snapshot: 2026-07-24 — ranges drift over time; treat matches as a signal, not ground truth.
+  </footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+  var saved=store('wafsniffer-theme');
+  var theme=saved||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  var tbtn=document.getElementById('theme');
+  function applyTheme(t){root.setAttribute('data-theme',t);if(tbtn)tbtn.textContent=t==='dark'?'Light mode':'Dark mode';}
+  applyTheme(theme);
+  if(tbtn)tbtn.addEventListener('click',function(){theme=theme==='dark'?'light':'dark';applyTheme(theme);store('wafsniffer-theme',theme);});
+  var pbtn=document.getElementById('print');if(pbtn)pbtn.addEventListener('click',function(){window.print();});
+
+  var tbody=document.querySelector('#results tbody');
+  var rows=tbody?Array.prototype.slice.call(tbody.rows):[];
+  var q=document.getElementById('q'),count=document.getElementById('count');
+  var filter='all';
+  function matches(r){
+    var g=r.getAttribute('data-group'),v=r.getAttribute('data-vkey');
+    if(filter==='issues'&&g!=='issues')return false;
+    if(filter==='failed'&&g!=='failed')return false;
+    if(filter==='waf'&&v!=='detected'&&v!=='generic')return false;
+    if(filter==='inconclusive'&&v!=='inconclusive')return false;
+    if(filter==='hints'&&r.getAttribute('data-hint')!=='yes')return false;
+    var term=(q&&q.value||'').trim().toLowerCase();
+    return !term||r.getAttribute('data-search').indexOf(term)!==-1;
+  }
+  function refresh(){var n=0;rows.forEach(function(r){var ok=matches(r);r.classList.toggle('hidden',!ok);if(ok)n++;});if(count)count.textContent='Showing '+n+' of '+rows.length;}
+  if(q)q.addEventListener('input',refresh);
+  document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){
+    document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active');});
+    c.classList.add('active');filter=c.getAttribute('data-filter');refresh();});});
+
+  var sortKey='risk',sortDir=-1;
+  function sortRows(){
+    var heads=document.querySelectorAll('th[data-sort]');
+    heads.forEach(function(h){h.removeAttribute('aria-sort');if(h.getAttribute('data-sort')===sortKey)h.setAttribute('aria-sort',sortDir===1?'ascending':'descending');});
+    rows.sort(function(a,b){
+      var x=a.getAttribute('data-'+sortKey),y=b.getAttribute('data-'+sortKey);
+      if(sortKey!=='target'){x=+x;y=+y;}
+      if(x<y)return -sortDir;if(x>y)return sortDir;
+      return +b.getAttribute('data-conf')-+a.getAttribute('data-conf');
+    });
+    rows.forEach(function(r){tbody.appendChild(r);});
+  }
+  document.querySelectorAll('th[data-sort]').forEach(function(h){h.addEventListener('click',function(){
+    var k=h.getAttribute('data-sort');
+    if(k===sortKey)sortDir=-sortDir;else{sortKey=k;sortDir=k==='target'?1:-1;}
+    sortRows();});});
+  if(tbody)sortRows();
+
+  function openTarget(hash){var el=hash&&document.getElementById(hash.slice(1));if(el&&el.tagName==='DETAILS'){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}}
+  rows.forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a'))return;var h=r.getAttribute('data-href');history.replaceState(null,'',h);openTarget(h);});});
+  document.querySelectorAll('a[href^="#t-"]').forEach(function(a){a.addEventListener('click',function(){setTimeout(function(){openTarget(a.getAttribute('href'));},0);});});
+  if(location.hash)openTarget(location.hash);
+
+  var all=document.querySelectorAll('details.detail');
+  var ex=document.getElementById('expand-all'),co=document.getElementById('collapse-all');
+  if(ex)ex.addEventListener('click',function(){all.forEach(function(d){d.open=true;});});
+  if(co)co.addEventListener('click',function(){all.forEach(function(d){d.open=false;});});
+  var before=[];
+  var everything=document.querySelectorAll('details');
+  window.addEventListener('beforeprint',function(){before=[];everything.forEach(function(d){before.push(d.open);d.open=true;});});
+  window.addEventListener('afterprint',function(){everything.forEach(function(d,i){d.open=before[i];});});
+
+  function fallbackCopy(t){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+  document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(e){
+    e.stopPropagation();var t=b.getAttribute('data-copy');
+    var done=function(){b.textContent='copied';b.classList.add('done');setTimeout(function(){b.textContent='copy';b.classList.remove('done');},1200);};
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t);done();});}else{fallbackCopy(t);done();}
+  });});
+})();</script>
+</body>
+</html>

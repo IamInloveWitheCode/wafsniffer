@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '23 5 * * 1'   # weekly: catches newly published advisories in dependencies
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    # Windows too (v2.18.0, external review O-16): many users run the tool
+    # from PowerShell / cmd.exe.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        # Node 20 reached end of life in April 2026; still tested while
+        # package.json allows it. 26.x is the current release.
+        node-version: [20.x, 22.x, 24.x, 26.x]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run tests with coverage floor (Jest + node:test)
+        run: npm run test:coverage
+
+      - name: Offline detection benchmark
+        run: npm run bench
+
+      - name: Security audit (runtime dependencies, high and above)
+        run: npm run audit

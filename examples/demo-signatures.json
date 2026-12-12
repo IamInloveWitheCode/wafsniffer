@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "count": 1,
+    "source": "Example only: a signature for the invented 'DemoShield' WAF served by examples/demo-server.js"
+  },
+  "signatures": [
+    {
+      "name": "DemoShield (example WAF)",
+      "groups": [
+        [{ "type": "header", "name": "x-demoshield-incident", "regex": "^\\d+$" }],
+        [{ "type": "body", "regex": "blocked by <strong>DemoShield" }]
+      ]
+    }
+  ]
+}

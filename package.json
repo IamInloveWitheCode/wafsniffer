@@ -1,0 +1,52 @@
+{
+  "name": "wafsniffer",
+  "version": "2.18.2",
+  "description": "A robust Web Application Firewall (WAF) detection tool, inspired by wafw00f.",
+  "type": "module",
+  "bin": {
+    "wafsniffer": "./src/cli.js"
+  },
+  "main": "src/cli.js",
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js && npm run test:fingerprint",
+    "test:fingerprint": "node --test test/fingerprint/unit.test.mjs",
+    "lint": "eslint src test",
+    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --coverageReporters=text-summary && npm run test:fingerprint",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "bench": "node bench/run.js"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0",
+    "fast-xml-parser": "^5.12.1",
+    "figlet": "^1.7.0",
+    "tldts": "^7.5.5",
+    "undici": "^6.29.1"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.8.0",
+    "jest": "^30.4.2"
+  },
+  "files": [
+    "src/",
+    "bench/",
+    "examples/",
+    "docs/",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_LICENSES.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md"
+  ],
+  "overrides": {
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.9"
+  }
+}

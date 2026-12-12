@@ -1,0 +1,4111 @@
+{
+  "_meta": {
+    "format": "OR of AND-groups: a WAF is detected if ANY ONE group has ALL of its conditions satisfied.",
+    "condition_types": {
+      "header": "{ type, name, regex } - matches a response header (name may itself be a regex)",
+      "cookie": "{ type, regex } - matches any Set-Cookie line",
+      "body": "{ type, regex } - matches response body text",
+      "reason": "{ type, regex } - matches HTTP reason phrase (statusText)",
+      "status": "{ type, code }  - matches exact HTTP status code",
+      "blocked": "{ type } - true only for a probe response that was blocked compared with a clean request of the same kind (added by wafsniffer)"
+    },
+    "source": "https://github.com/EnableSecurity/wafw00f (BSD-3-Clause), plugin logic extracted programmatically",
+    "source_commit_note": "Extracted from a fresh clone at integration time; re-run the extraction scripts to refresh.",
+    "version": "1.0.0",
+    "count": 175,
+    "wafsniffer_additions": "Not from wafw00f (v2.17.0, wafsniffer's own): the Netlify signature, and the two header groups of the Vercel signature (server: Vercel, x-vercel-id), based on Netlify's and Vercel's own documentation. v2.18.1: \"AWS WAF (Amazon)\" (the X-Blocked-By-WAF header group moved out of the AWS ELB entry) and \"Akamai CDN (Akamai)\" (the AkamaiGHost Server header, split out of Kona SiteDefender, which had only that header) are wafsniffer re-arrangements of wafw00f groups; the Citrix NSC_ load-balancer cookie, the ExpressionEngine CMS cookies and the Barracuda load-balancer cookies now count only on a blocked probe; the F5 block-page text copied into Instart DX was removed. v2.18.2: \"Cloudflare (Cloudflare Inc.)\", \"ArvanCloud\" and \"Azion Edge Firewall\" carry kind edge (their headers are on every response through that CDN); the new \"Cloudflare WAF (Cloudflare Inc.)\" entry (wafsniffer's own) names Cloudflare's WAF only from its block page on a blocked probe (cf-ray header plus Cloudflare's block-page text) or the cf-mitigated header Cloudflare adds to challenged requests.",
+    "license": "Signature rules derived from wafw00f. Copyright (c) 2009-2026, WAFW00F Developers. All rights reserved. BSD-3-Clause — full text in THIRD_PARTY_LICENSES.md.",
+    "kind_note": "v2.18.0, wafsniffer's own: \"kind\": \"edge\" marks CDN, hosting, load-balancer and proxy products. Their headers identify the platform, not an active WAF; such a match is reported as \"CDN/edge identified\" unless blocking or a block page is observed."
+  },
+  "signatures": [
+    {
+      "name": "360PanYun (360 Technologies)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "panyun"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Panyun-Request-ID",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Panyun-Error-Reason",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Panyun-Error-Step",
+            "regex": ".+?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "360WangZhanBao (360 Technologies)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "qianxin\\-waf"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "WZWS-Ray",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Powered-By-360WZB",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "wzws\\-waf\\-cgi/"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "wangshan\\.360\\.cn"
+          }
+        ],
+        [
+          {
+            "type": "status",
+            "code": 493
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ACE XML Gateway (Cisco)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "ACE XML Gateway"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Akamai CDN (Akamai)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "AkamaiGHost"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ASP.NET Generic (Microsoft)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "potentially dangerous request querystring"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ASPA Firewall (ASPA Engineering Co.)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "ASPA[\\-_]?WAF"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "ASPA-Cache-Status",
+            "regex": ".+?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "AWS Elastic Load Balancer (Amazon)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-AMZ-ID",
+            "regex": ".+?"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-AMZ-Request-ID",
+            "regex": ".+?"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^aws.?alb="
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "aws.?elb"
+          },
+          {
+            "type": "blocked"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "AireeCDN (Airee)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Airee"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Cache",
+            "regex": "airee\\.cloud"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "airee\\.cloud"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Airlock (Phion/Ergon)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^al[_-]?(sess|lb)="
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "server detected a syntax error in your request"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Alert Logic (Alert Logic)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<(title|h\\d{1})>requested url cannot be found"
+          },
+          {
+            "type": "body",
+            "regex": "we are sorry.{0,10}?but the page you are looking for cannot be found"
+          },
+          {
+            "type": "body",
+            "regex": "back to previous page"
+          },
+          {
+            "type": "body",
+            "regex": "proceed to homepage"
+          },
+          {
+            "type": "body",
+            "regex": "reference id"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "AliYunDun (Alibaba Cloud Computing)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "error(s)?\\.aliyun(dun)?\\.(com|net)?"
+          },
+          {
+            "type": "body",
+            "regex": "alicdn\\.com\\/sd\\-base\\/static\\/\\d{1,2}\\.\\d{1,2}\\.\\d{1,2}\\/image\\/405\\.png"
+          },
+          {
+            "type": "body",
+            "regex": "Sorry, your request has been blocked as it may cause potential threats to the server\\'s security."
+          },
+          {
+            "type": "status",
+            "code": 405
+          }
+        ]
+      ]
+    },
+    {
+      "name": "AnYu (AnYu Technologies)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "anyu.{0,10}?the green channel"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "your access has been intercepted by anyu"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Anquanbao (Anquanbao)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Powered-By-Anquanbao",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "aqb_cc/error/"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Anubis (Techaro)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "-anubis-auth="
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "/\\.within\\.website/x/cmd/anubis/"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<script id=\"anubis_version\""
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<script id=\"anubis_challenge\""
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Protected by.*Anubis.*From.*Techaro"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "github\\.com/TecharoHQ/anubis"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "AppWall (Radware)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "CloudWebSec\\.radware\\.com"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-SL-CompState",
+            "regex": ".+"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "because we have detected unauthorized activity"
+          },
+          {
+            "type": "body",
+            "regex": "<title>Unauthorized Request Blocked"
+          },
+          {
+            "type": "body",
+            "regex": "if you believe that there has been some mistake"
+          },
+          {
+            "type": "body",
+            "regex": "\\?Subject=Security Page.{0,10}?Case Number"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Approach (Approach)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "approach.{0,10}?web application (firewall|filtering)"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "approach.{0,10}?infrastructure team"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Armor Defense (Armor)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "blocked by website protection from armor"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "please create an armor support ticket"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ArvanCloud (ArvanCloud)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "ArvanCloud"
+          }
+        ]
+      ],
+      "kind": "edge"
+    },
+    {
+      "name": "Astra (Czar Securities)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^cz_astra_csrf_cookie"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "astrawebsecurity\\.freshdesk\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "www\\.getastra\\.com/assets/images"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "AWS WAF (Amazon)",
+      "kind": "waf",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Blocked-By-WAF",
+            "regex": "Blocked_by_custom_response_for_AWSManagedRules.*"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Azion Edge Firewall (Azion)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "x-azion-edge-pop",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-azion-request-id",
+            "regex": ".+?"
+          }
+        ]
+      ],
+      "kind": "edge"
+    },
+    {
+      "name": "Azure Application Gateway (Microsoft)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<center>Microsoft-Azure-Application-Gateway/v2</center>"
+          },
+          {
+            "type": "body",
+            "regex": "<h1>403 Forbidden</h1>"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Azure Front Door (Microsoft)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Azure-Ref",
+            "regex": ".+?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Baffin Bay (Mastercard)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "server",
+            "regex": "baffin-bay-inlet"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "BIG-IP AP Manager (F5 Networks)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^LastMRH_Session"
+          },
+          {
+            "type": "cookie",
+            "regex": "^MRHSession"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^MRHSession"
+          },
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Big([-_])?IP"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^F5_fullWT"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^F5_fullWT"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^F5_HT_shrinked"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "BIG-IP AppSec Manager (F5 Networks)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "the requested url was rejected"
+          },
+          {
+            "type": "body",
+            "regex": "please consult with your administrator"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^TS[a-fA-F0-9]{8}=.+"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^TS[a-fA-F0-9]{6}=.+"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "BIG-IP Local Traffic Manager (F5 Networks)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^bigipserver"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Cnection",
+            "regex": "close"
+          },
+          {
+            "type": "blocked"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Barikode (Ethic Ninja)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<strong>barikode<.strong>"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Barracuda (Barracuda Networks)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^barra_counter_session="
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^BNI__BARRACUDA_LB_COOKIE="
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^BNI_persistence="
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^BN[IE]S_.*?="
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Barracuda.Networks"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bekchy (Faydata Technologies Inc.)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Bekchy.{0,10}?Access Denied"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "bekchy\\.com/report"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Beluga CDN (Beluga)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Beluga"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^beluga_request_trail="
+          }
+        ]
+      ]
+    },
+    {
+      "name": "BinarySec (BinarySec)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "BinarySec"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-binarysec-via",
+            "regex": ".+"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-binarysec-nocache",
+            "regex": ".+"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "BitNinja (BitNinja)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Security check by BitNinja"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Visitor anti-robot validation"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "BlockDoS (BlockDoS)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "blockdos\\.net"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bluedon (Bluedon IST)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "BDWAF"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "bluedon web application firewall"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "BulletProof Security Pro (AITpro Security)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "\\+?bpsMessage"
+          },
+          {
+            "type": "body",
+            "regex": "403 Forbidden Error Page"
+          },
+          {
+            "type": "body",
+            "regex": "If you arrived here due to a search"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "CacheFly CDN (CacheFly)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "BestCDN",
+            "regex": "Cachefly"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^cfly_req.*="
+          }
+        ]
+      ]
+    },
+    {
+      "name": "CacheWall (Varnish)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Varnish"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Varnish",
+            "regex": ".+"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Cachewall-Action",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Cachewall-Reason",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "security by cachewall"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "403 naughty.{0,10}?not nice!"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "varnish cache server"
+          },
+          {
+            "type": "blocked"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "CdnNS Application Gateway (CdnNs/WdidcNet)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "cdnnswaf application gateway"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ChinaCache Load Balancer (ChinaCache)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Powered-By-ChinaCache",
+            "regex": ".+"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Chuang Yu Shield (Yunaq)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "www\\.365cyd\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "help\\.365cyd\\.com/cyd\\-error\\-help.html\\?code=403"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Cloud Protector (Rohde & Schwarz CyberSecurity)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Cloud Protector.*?by Rohde.{3,8}?Schwarz Cybersecurity"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<a href='https?:\\/\\/(?:www\\.)?cloudprotector\\.com\\/'>R.{1,6}?S.Cloud Protector"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Cloudbric (Penta Security)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<title>Cloudbric.{0,5}?ERROR!"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Your request was blocked by Cloudbric"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "please contact Cloudbric Support"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "cloudbric\\.zendesk\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Cloudbric Help Center"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Cloudflare (Cloudflare Inc.)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "server",
+            "regex": "cloudflare"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "server",
+            "regex": "cloudflare[-_]nginx"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "cf-ray",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "__cfduid"
+          }
+        ]
+      ],
+      "kind": "edge"
+    },
+    {
+      "name": "Cloudflare WAF (Cloudflare Inc.)",
+      "kind": "waf",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "cf-ray",
+            "regex": ".+?"
+          },
+          {
+            "type": "body",
+            "regex": "Attention Required! \\| Cloudflare|Sorry, you have been blocked|cf-error-details"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "cf-mitigated",
+            "regex": ".+?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Cloudfloor (Cloudfloor DNS)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "CloudfloorDNS(.WAF)?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<(title|h\\d{1})>CloudfloorDNS.{0,6}?Web Application Firewall Error"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "www\\.cloudfloordns\\.com/contact"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Cloudfront (Amazon)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Cloudfront"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Via",
+            "regex": " \\w+\\.cloudfront\\.net \\(Cloudfront\\)"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Amz-Cf-Id",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Cache",
+            "regex": "Error from Cloudfront"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Generated by cloudfront \\(CloudFront\\)"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Comodo cWatch (Comodo CyberSecurity)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Protected by COMODO WAF(.+)?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "CrawlProtect (Jean-Denis Brun)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^crawlprotecttag="
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<title>crawlprotect"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "this site is protected by crawlprotect"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "DDoS-GUARD (DDOS-GUARD CORP.)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^__ddg1.*?="
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^__ddg2.*?="
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^__ddgid.*?="
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^__ddgmark.*?="
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "ddos-guard"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "DOSarrest (DOSarrest Internet Security)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-DIS-Request-ID",
+            "regex": ".+"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "DOSarrest(.*)?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "DataPower (IBM)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Backside-Transport",
+            "regex": "(OK|FAIL)"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "DenyALL (Rohde & Schwarz CyberSecurity)",
+      "groups": [
+        [
+          {
+            "type": "status",
+            "code": 200
+          },
+          {
+            "type": "reason",
+            "regex": "Condition Intercepted"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Distil (Distil Networks)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "cdn\\.distilnetworks\\.com/images/anomaly\\.detected\\.png"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "distilCaptchaForm"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "distilCallbackGuard"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "DotDefender (Applicure Technologies)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-dotDefender-denied",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "dotdefender blocked your request"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Applicure is the leading provider of web application security"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "DynamicWeb Injection Check (DynamicWeb)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-403-Status-By",
+            "regex": "dw.inj.check"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "by dynamic check(.{0,10}?module)?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Edgecast (Verizon Digital Media)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "^ECD(.+)?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "^ECS(.*)?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Eisoo Cloud Firewall (Eisoo)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "EisooWAF(\\-AZURE)?/?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<link.{0,10}?href=\\\"/eisoo\\-firewall\\-block\\.css"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "www\\.eisoo\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "&copy; \\d{4} Eisoo Inc"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Envoy (EnvoyProxy)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "server",
+            "regex": "envoy"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-envoy-upstream-service-time",
+            "regex": ".+"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-envoy-downstream-service-cluster",
+            "regex": ".+"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-envoy-downstream-service-node",
+            "regex": ".+"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-envoy-external-address",
+            "regex": ".+"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-envoy-force-trace",
+            "regex": ".+"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-envoy-internal",
+            "regex": ".+"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-envoy-original-dst-host",
+            "regex": ".+"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-envoy-original-path",
+            "regex": ".+"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-envoy-local-overloaded",
+            "regex": ".+"
+          },
+          {
+            "type": "blocked"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Expression Engine (EllisLab)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^exp_track.+?="
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^exp_last_.+?="
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "invalid get data"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Fastly (Fastly CDN)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Fastly-Request-ID",
+            "regex": "\\w+"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Served-By",
+            "regex": "^cache-[a-z]{3}\\d+-[A-Z]{3}"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "FirePass (F5 Networks)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^VHOST"
+          },
+          {
+            "type": "header",
+            "name": "Location",
+            "regex": "\\/my\\.logon\\.php3"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^F5_fire.+?"
+          },
+          {
+            "type": "cookie",
+            "regex": "^F5_passid_shrinked"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "FortiGate (Fortinet)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "//globalurl.fortinet.net"
+          },
+          {
+            "type": "body",
+            "regex": "FortiGate Application Control"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Web Application Firewall"
+          },
+          {
+            "type": "body",
+            "regex": "Event ID"
+          },
+          {
+            "type": "body",
+            "regex": "//globalurl.fortinet.net"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "FortiGuard (Fortinet)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "FortiGuard Intrusion Prevention"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "//globalurl.fortinet.net"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "FortiWeb (Fortinet)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^FORTIWAFSID="
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": ".fgd_icon"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "fgd_icon"
+          },
+          {
+            "type": "body",
+            "regex": "web.page.blocked"
+          },
+          {
+            "type": "body",
+            "regex": "url"
+          },
+          {
+            "type": "body",
+            "regex": "attack.id"
+          },
+          {
+            "type": "body",
+            "regex": "message.id"
+          },
+          {
+            "type": "body",
+            "regex": "client.ip"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "GoDaddy Website Protection (GoDaddy)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "GoDaddy (security|website firewall)"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Google Cloud App Armor (Google Cloud)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Via",
+            "regex": "1.1 google"
+          },
+          {
+            "type": "blocked"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Greywizard (Grey Wizard)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "greywizard"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<(title|h\\d{1})>Grey Wizard"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "contact the website owner or Grey Wizard"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "We.ve detected attempted attack or non standard traffic from your ip address"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Huawei Cloud Firewall (Huawei)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^HWWAFSESID="
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "HuaweiCloudWAF"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "hwclouds\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "hws_security@"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "HyperGuard (Art of Defense)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^WODSESSION="
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ISA Server (Microsoft)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "The.{0,10}?(isa.)?server.{0,10}?denied the specified uniform resource locator \\(url\\)"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Imunify360 (CloudLinux)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "imunify360.{0,10}?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "protected.by.{0,10}?imunify360"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "powered.by.{0,10}?imunify360"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "imunify360.preloader"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Incapsula (Imperva Inc.)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^incap_ses.*?="
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^visid_incap.*?="
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "incapsula incident id"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "powered by incapsula"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "/_Incapsula_Resource"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "IndusGuard (Indusface)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "IF_WAF"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "This website is secured against online attacks. Your request was blocked"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Instart DX (Instart Logic)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Instart-Request-ID",
+            "regex": ".+"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Instart-Cache",
+            "regex": ".+"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Instart-WL",
+            "regex": ".+"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Janusec Application Gateway (Janusec)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "janusec application gateway"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Jiasule (Jiasule)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "jiasule\\-waf"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^jsl_tracking(.+)?="
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "__jsluid="
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "notice\\-jiasule"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "static\\.jiasule\\.com"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "KS-WAF (KnownSec)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "/ks[-_]waf[-_]error\\.png"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Kemp LoadMaster (Progress Software)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-ServedBy",
+            "regex": "KEMP-LM"
+          },
+          {
+            "type": "status",
+            "code": 403
+          },
+          {
+            "type": "body",
+            "regex": "<title>403 Forbidden</title>"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "KeyCDN (KeyCDN)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "KeyCDN"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "LimeLight CDN (LimeLight)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^limelight"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^l[mg]_sessid="
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Link11 WAAP (Link11)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "server",
+            "regex": "rhino-core-shield"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "LiteSpeed (LiteSpeed Technologies)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "LiteSpeed"
+          },
+          {
+            "type": "status",
+            "code": 403
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Proudly powered by litespeed web server"
+          },
+          {
+            "type": "blocked"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "www\\.litespeedtech\\.com/error\\-page"
+          },
+          {
+            "type": "blocked"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Malcare (Inactiv)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "firewall.{0,15}?powered.by.{0,15}?malcare.{0,15}?pro"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "blocked because of malicious activities"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "MaxCDN (MaxCDN)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-CDN",
+            "regex": "maxcdn"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Mission Control Shield (Mission Control)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Mission Control Application Shield"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ModSecurity (SpiderLabs)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "(mod_security|Mod_Security|NOYB)"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "This error was generated by Mod.?Security"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "rules of the mod.security.module"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "mod.security.rules triggered"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Protected by Mod.?Security"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "/modsecurity[\\-_]errorpage/"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "modsecurity iis"
+          }
+        ],
+        [
+          {
+            "type": "reason",
+            "regex": "ModSecurity Action"
+          },
+          {
+            "type": "status",
+            "code": 403
+          }
+        ],
+        [
+          {
+            "type": "reason",
+            "regex": "ModSecurity Action"
+          },
+          {
+            "type": "status",
+            "code": 406
+          }
+        ]
+      ]
+    },
+    {
+      "name": "NAXSI (NBS Systems)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Data-Origin",
+            "regex": "^naxsi(.+)?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "naxsi(.+)?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "blocked by naxsi"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "naxsi blocked information"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Netlify (Netlify)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "server",
+            "regex": "^Netlify$"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-nf-request-id",
+            "regex": ".+"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "NSFocus (NSFocus Global Inc.)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "NSFocus"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Nemesida (PentestIt)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "@?nemesida(\\-security)?\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Suspicious activity detected.{0,10}?Access to the site is blocked"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "nwaf@"
+          }
+        ],
+        [
+          {
+            "type": "status",
+            "code": 222
+          }
+        ]
+      ]
+    },
+    {
+      "name": "NetContinuum (Barracuda Networks)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^NCI__SessionId="
+          }
+        ]
+      ]
+    },
+    {
+      "name": "NetScaler AppFirewall (Citrix Systems)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Via",
+            "regex": "NS\\-CACHE"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^(ns_af=|citrix_ns_id)"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "(NS Transaction|AppFW Session) id"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Violation Category.{0,5}?APPFW_"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Citrix\\|NetScaler"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Cneonction",
+            "regex": "^(keep alive|close)"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "nnCoection",
+            "regex": "^(keep alive|close)"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^NSC_"
+          },
+          {
+            "type": "blocked"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "NevisProxy (AdNovum)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^Navajo"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^NP_ID"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Newdefend (NewDefend)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Newdefend"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "www\\.newdefend\\.com/feedback"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "/nd\\-block/"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "NexusGuard Firewall (NexusGuard)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Powered by Nexusguard"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "nexusguard\\.com/wafpage/.+#\\d{3};"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "NinjaFirewall (NinTechNet)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<title>NinjaFirewall.{0,10}?\\d{3}.forbidden"
+          },
+          {
+            "type": "body",
+            "regex": "For security reasons?.{0,10}?it was blocked and logged"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "NullDDoS Protection (NullDDoS)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "NullDDoS(.System)?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "OnMessage Shield (BlackBaud)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Engine",
+            "regex": "onMessage Shield"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Blackbaud K\\-12 conducts routine maintenance"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "onMessage SHEILD"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "maintenance\\.blackbaud\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "status\\.blackbaud\\.com"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Open-Resty Lua Nginx (FLOSS)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "^openresty/[0-9\\.]+?"
+          },
+          {
+            "type": "status",
+            "code": 403
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "openresty/[0-9\\.]+?"
+          },
+          {
+            "type": "status",
+            "code": 406
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Oracle Cloud (Oracle)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<title>fw_error_www"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "src=\\\"/oralogo_small\\.gif\\\""
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "www\\.oracleimg\\.com/us/assets/metrics/ora_ocom\\.js"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "PT Application Firewall (Positive Technologies)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<h1.{0,10}?Forbidden"
+          },
+          {
+            "type": "body",
+            "regex": "<pre>Request.ID:.{0,10}?\\d{4}\\-(\\d{2})+.{0,35}?pre>"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Palo Alto Next Gen Firewall (Palo Alto Networks)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Download of virus.spyware blocked"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Palo Alto Next Generation Security Platform"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "PentaWAF (Global Network Services)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "PentaWaf(/[0-9\\.]+)?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Penta.?Waf/[0-9\\.]+?.server"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "PerimeterX (PerimeterX)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "www\\.perimeterx\\.(com|net)/whywasiblocked"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "client\\.perimeterx\\.(net|com)"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "denied because we believe you are using automation tools"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "PowerCDN (PowerCDN)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Via",
+            "regex": "powercdn.com"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Cache",
+            "regex": "powercdn.com"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-CDN",
+            "regex": "PowerCDN"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Profense (ArmorLogic)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Profense"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^PLBSID="
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Puhui (Puhui)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Puhui[\\-_]?WAF"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Qcloud (Tencent Cloud)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "腾讯云Web应用防火墙"
+          },
+          {
+            "type": "status",
+            "code": 403
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Qiniu (Qiniu CDN)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Qiniu-CDN",
+            "regex": "\\d+?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Qrator (Qrator)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "QRATOR"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "RSFirewall (RSJoomla!)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "com_rsfirewall_(\\d{3}_forbidden|event)?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "RayWAF (WebRay Solutions)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "WebRay\\-WAF"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "DrivedBy",
+            "regex": "RaySrv.RayEng/[0-9\\.]+?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Reblaze (Reblaze)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^rbzid"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Reblaze Secure Web Gateway"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "current session has been terminated"
+          },
+          {
+            "type": "body",
+            "regex": "do not hesitate to contact us"
+          },
+          {
+            "type": "body",
+            "regex": "access denied \\(\\d{3}\\)"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Reflected Networks (Reflected Networks)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<img class=\"logo loader\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbgAAABHCAIAAAD6G8WcAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyRpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw"
+          },
+          {
+            "type": "status",
+            "code": 403
+          },
+          {
+            "type": "body",
+            "regex": "content=\"Request is denied\""
+          },
+          {
+            "type": "body",
+            "regex": "<title>Forbidden</title>"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "RequestValidationMode (Microsoft)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Request Validation has detected a potentially dangerous client input"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "ASP\\.NET has detected data in the request"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "HttpRequestValidationException"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "SEnginx (Neusoft)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "SENGINX\\-ROBOT\\-MITIGATION"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Sabre Firewall (Sabre)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "dxsupport\\.sabre\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<title>Application Firewall Error"
+          },
+          {
+            "type": "body",
+            "regex": "add some important details to the email for us to investigate"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Safe3 Web Firewall (Safe3)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Safe3 Web Firewall"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Powered-By",
+            "regex": "Safe3WAF/[\\.0-9]+?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Safe3waf/[0-9\\.]+?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Safedog (SafeDog)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^safedog\\-flow\\-item="
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Safedog"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "safedogsite/broswer_logo\\.jpg"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "404\\.safedog\\.cn/sitedog_stat.html"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "404\\.safedog\\.cn/images/safedogsite/head\\.png"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Safeline (Chaitin Tech.)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "safeline|<!\\-\\-\\sevent id:"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Scutum (Secure Sky Technology Inc.)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Scutum"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "SecKing (SecKing)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "secking(.?waf)?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "SecuPress WP Security (SecuPress)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<(title|h\\d{1})>SecuPress"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Secure Entry (United Security Providers)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Secure Entry Server"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "SecureSphere (Imperva Inc.)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<(title|h2)>Error"
+          },
+          {
+            "type": "body",
+            "regex": "The incident ID is"
+          },
+          {
+            "type": "body",
+            "regex": "This page can't be displayed"
+          },
+          {
+            "type": "body",
+            "regex": "Contact support for additional information"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ServerDefender VP (Port80 Software)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Pint",
+            "regex": "p(ort\\-)?80"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Shadow Daemon (Zecure)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<h\\d{1}>\\d{3}.forbidden<.h\\d{1}>"
+          },
+          {
+            "type": "body",
+            "regex": "request forbidden by administrative rules"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Shield Security (One Dollar Plugin)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "You were blocked by the Shield"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "remaining transgression\\(s\\) against this site"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Something in the URL.{0,5}?Form or Cookie data wasn\\'t appropriate"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Shieldon Firewall (Shieldon.io)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Please solve CAPTCHA"
+          },
+          {
+            "type": "body",
+            "regex": "shieldon_captcha"
+          },
+          {
+            "type": "body",
+            "regex": "Unusual behavior detected"
+          },
+          {
+            "type": "body",
+            "regex": "status-user-info"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Access denied"
+          },
+          {
+            "type": "body",
+            "regex": "The IP address you are using has been blocked."
+          },
+          {
+            "type": "body",
+            "regex": "status-user-info"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Please line up"
+          },
+          {
+            "type": "body",
+            "regex": "This page is limiting the number of people online. Please wait a moment."
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "[Xx]-[Pp]rotected-[Bb]y",
+            "regex": "shieldon.io"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "SiteGround (SiteGround)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Our system thinks you might be a robot!"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "access is restricted due to a security rule"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "SiteGuard (EG Secure Solutions Inc.)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Powered by SiteGuard"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "The server refuse to browse the page"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Sitelock (TrueShield)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "SiteLock will remember you"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Sitelock is leader in Business Website Security Services"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "sitelock[_\\-]shield([_\\-]logo|[\\-_]badge)?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "SiteLock incident ID"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "SonicWall (Dell)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "SonicWALL"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<(title|h\\d{1})>Web Site Blocked"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "\\+?nsa_banner"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Squarespace (Squarespace)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Squarespace"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^SS_ANALYTICS_ID="
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^SS_MATTR="
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^SS_MID="
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "SS_CVT="
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "status\\.squarespace\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "BRICK\\-\\d{2}"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "SquidProxy IDS (SquidProxy)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "squid(/[0-9\\.]+)?"
+          },
+          {
+            "type": "body",
+            "regex": "Access control configuration prevents your request"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "StackPath (StackPath)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<title>StackPath[^<]+</title>"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Protected by <a href=\"https?:\\/\\/(?:www\\.)?stackpath\\.com\\/\"[^>]+>StackPath"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "is using a security service for protection against online attacks"
+          },
+          {
+            "type": "body",
+            "regex": "An action has triggered the service and blocked your request"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Sucuri CloudProxy (Sucuri Inc.)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Sucuri-ID",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Sucuri-Cache",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Sucuri(\\-Cloudproxy)?"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Sucuri-Block",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Access Denied.{0,6}?Sucuri Website Firewall"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<title>Sucuri WebSite Firewall.{0,6}?(CloudProxy)?.{0,6}?Access Denied"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "sucuri\\.net/privacy\\-policy"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "cdn\\.sucuri\\.net/sucuri[-_]firewall[-_]block\\.css"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "cloudproxy@sucuri\\.net"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Tencent Cloud Firewall (Tencent Technologies)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "waf\\.tencent\\-?cloud\\.com/"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "window\\.location\\.href.{1,3}?https?://waf.tencent(?:-?cloud)?.com/(?:403|501)page\\.html"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Teros (Citrix Systems)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^st8id="
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ThreatX (A10 Networks)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Request-Id",
+            "regex": ".*"
+          },
+          {
+            "type": "body",
+            "regex": "^Forbidden - ID: ([a-fA-F0-9]{32})$"
+          },
+          {
+            "type": "status",
+            "code": 403
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Trafficshield (F5 Networks)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^ASINFO="
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "F5-TrafficShield"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "TransIP Web Firewall (TransIP)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-TransIP-Backend",
+            "regex": ".+"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-TransIP-Balancer",
+            "regex": ".+"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "UEWaf (UCloud)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "uewaf(/[0-9\\.]+)?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "/uewaf_deny_pages/default/img/"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "ucloud\\.cn"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "URLMaster SecurityCheck (iFinity/DotNetNuke)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-UrlMaster-Debug",
+            "regex": ".+"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-UrlMaster-Ex",
+            "regex": ".+"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Ur[li]RewriteModule"
+          },
+          {
+            "type": "body",
+            "regex": "SecurityCheck"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "URLScan (Microsoft)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Rejected[-_]By[_-]UrlScan"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "A custom filter or module.{0,4}?such as URLScan"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "UTM Web Protection (Sophos)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "www\\.sophos\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Powered by.?(Sophos)? UTM Web Protection"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<title>Access to the requested URL was blocked"
+          },
+          {
+            "type": "body",
+            "regex": "Access to the requested URL was blocked"
+          },
+          {
+            "type": "body",
+            "regex": "incident was logged with the following log identifier"
+          },
+          {
+            "type": "body",
+            "regex": "Inbound Anomaly Score exceeded"
+          },
+          {
+            "type": "body",
+            "regex": "Your cache administrator is"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Variti (Variti)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Variti(?:\\/[a-z0-9\\.\\-]+)?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Varnish (OWASP)",
+      "kind": "waf",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Request rejected by xVarnish\\-WAF"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Vercel WAF (Vercel)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "<title>Vercel Security Checkpoint</title>"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "/vercel/security/"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "server",
+            "regex": "^Vercel$"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "x-vercel-id",
+            "regex": ".+"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Viettel (Cloudrity)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "Access Denied.{0,10}?Viettel WAF"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "cloudrity\\.com\\.(vn)?/"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Viettel WAF System"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "VirusDie (VirusDie LLC)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "cdn\\.virusdie\\.ru/splash/firewallstop\\.png"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "copy.{0,10}?Virusdie\\.ru"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "WP Cerber Security (Cerber Tech)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "your request looks suspicious or similar to automated"
+          },
+          {
+            "type": "body",
+            "regex": "our server stopped processing your request"
+          },
+          {
+            "type": "body",
+            "regex": "We.re sorry.{0,10}?you are not allowed to proceed"
+          },
+          {
+            "type": "body",
+            "regex": "requests from spam posting software"
+          },
+          {
+            "type": "body",
+            "regex": "<title>403 Access Forbidden"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "WTS-WAF (WTS)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "wts/[0-9\\.]+?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<(title|h\\d{1})>WTS\\-WAF"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Wallarm (Wallarm Inc.)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "nginx[\\-_]wallarm"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "WatchGuard (WatchGuard Technologies)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "WatchGuard"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Request denied by WatchGuard Firewall"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "WatchGuard Technologies Inc\\."
+          }
+        ]
+      ]
+    },
+    {
+      "name": "WebARX (WebARX Security Solutions)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "WebARX.{0,10}?Web Application Firewall"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "www\\.webarxsecurity\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "/wp\\-content/plugins/webarx/includes/"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "WebKnight (AQTRONIX)",
+      "groups": [
+        [
+          {
+            "type": "status",
+            "code": 999
+          },
+          {
+            "type": "reason",
+            "regex": "No Hacking"
+          }
+        ],
+        [
+          {
+            "type": "status",
+            "code": 404
+          },
+          {
+            "type": "reason",
+            "regex": "Hack Not Found"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "WebKnight Application Firewall Alert"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "What is webknight\\?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "AQTRONIX WebKnight is an application firewall"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "WebKnight will take over and protect"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "aqtronix\\.com/WebKnight"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "AQTRONIX.{0,10}?WebKnight"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "WebLand (WebLand)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "protected by webland"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "WebSEAL (IBM)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "WebSEAL"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "This is a WebSEAL error message template file"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "WebSEAL server received an invalid HTTP request"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "WebTotem (WebTotem)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "The current request was blocked.{0,8}?>WebTotem"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "West263 CDN (West263CDN)",
+      "kind": "edge",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-Cache",
+            "regex": "WS?T263CDN"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Wordfence (Defiant)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "wf[_\\-]?WAF"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Generated by Wordfence"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "broke one of (the )?Wordfence (advanced )?blocking rules"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "/plugins/wordfence"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "XLabs Security WAF (XLabs)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "X-CDN",
+            "regex": "XLabs Security"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Secured",
+            "regex": "^By XLabs Security"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "XLabs[-_]?.?WAF"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Xuanwudun (Xuanwudun)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "admin\\.dbappwaf\\.cn/(index\\.php/Admin/ClientMisinform/)?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "class=.(db[\\-_]?)?waf(.)?([\\-_]?row)?>"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "YXLink (YxLink Technologies)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^yx_ci_session="
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^yx_language="
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "Yxlink([\\-_]?WAF)?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Yundun (Yundun)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "YUNDUN"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Cache",
+            "regex": "YUNDUN"
+          }
+        ],
+        [
+          {
+            "type": "cookie",
+            "regex": "^yd_cookie="
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Blocked by YUNDUN Cloud WAF"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "yundun\\.com/yd[-_]http[_-]error/"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "www\\.yundun\\.com/(static/js/fingerprint\\d{1}?\\.js)?"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Yunjiasu (Baidu Cloud Computing)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "yunjiasu.*"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "href=\"/.well-known/yunjiasu-cgi/"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "document.cookie='yjs_use_ob=0"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Yunsuo (Yunsuo)",
+      "groups": [
+        [
+          {
+            "type": "cookie",
+            "regex": "^yunsuo_session="
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "class=\\\"yunsuologo\\\""
+          }
+        ]
+      ]
+    },
+    {
+      "name": "ZScaler (Accenture)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "ZScaler"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Access Denied.{0,10}?Accenture Policy"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "policies\\.accenture\\.com"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "login\\.zscloud\\.net/img_logo_new1\\.png"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Zscaler to protect you from internet threats"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Internet Security by ZScaler"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Accenture.{0,10}?webfilters indicate that the site likely contains"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Zenedge (Zenedge)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "Server",
+            "regex": "ZENEDGE"
+          }
+        ],
+        [
+          {
+            "type": "header",
+            "name": "X-Zen-Fury",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "/__zenedge/"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "aeSecure (aeSecure)",
+      "groups": [
+        [
+          {
+            "type": "header",
+            "name": "aeSecure-code",
+            "regex": ".+?"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "aesecure_denied\\.png"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "eEye SecureIIS (BeyondTrust)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "SecureIIS is an internet security application"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "Download SecureIIS Personal Edition"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "https?://www\\.eeye\\.com/Secure\\-?IIS"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "pkSecurity IDS (pkSec)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "pk.?Security.?Module"
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "As this could be a potential hack attack"
+          },
+          {
+            "type": "body",
+            "regex": "A safety critical (call|request) was (detected|discovered) and blocked"
+          },
+          {
+            "type": "body",
+            "regex": "maximum number of reloads per minute and prevented access"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "wpmudev WAF (Incsub)",
+      "groups": [
+        [
+          {
+            "type": "body",
+            "regex": "href=\"http(s)?.\\/\\/wpmudev.com\\/.{0,15}?"
+          },
+          {
+            "type": "body",
+            "regex": "Click on the Logs tab, then the WAF Log."
+          },
+          {
+            "type": "body",
+            "regex": "Choose your site from the list"
+          },
+          {
+            "type": "status",
+            "code": 403
+          }
+        ],
+        [
+          {
+            "type": "body",
+            "regex": "<h1>Whoops, this request has been blocked!"
+          },
+          {
+            "type": "body",
+            "regex": "This request has been deemed suspicious"
+          },
+          {
+            "type": "body",
+            "regex": "possible attack on our servers."
+          },
+          {
+            "type": "status",
+            "code": 403
+          }
+        ]
+      ]
+    }
+  ]
+}
