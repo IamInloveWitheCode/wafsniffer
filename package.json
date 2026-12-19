@@ -21,7 +21,7 @@
     "commander": "^12.1.0",
     "fast-xml-parser": "^5.12.1",
     "figlet": "^1.7.0",
-    "tldts": "^7.5.5",
+    "tldts": "^7.6.9",
     "undici": "^6.29.1"
   },
   "engines": {
